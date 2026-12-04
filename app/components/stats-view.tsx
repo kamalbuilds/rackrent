@@ -65,7 +65,7 @@ export function StatsView({ initial }: { initial: Stats }) {
       <section style={{ marginTop: 28, background: 'var(--color-ink)', color: 'var(--color-paper)', borderRadius: 'var(--radius)', borderTop: '3px solid var(--color-ember)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
         <Headline ember label="Outside wallets" value={String(t.outsideWallets)} note={`Distinct wallets that signed a swap, not counting the ${s.teamWallets} team wallets.`} />
         <div style={{ borderLeft: '1px solid #3a362b' }}>
-          <Headline label="Trades" value={String(t.outsideTrades)} note={`Swaps by outside wallets. ${t.trades} on the books including the team's.`} />
+          <Headline label="Trades" value={String(t.outsideTrades)} note={`Swaps signed by outside wallets. ${t.trades} swaps in total, team included.`} />
         </div>
       </section>
 
@@ -150,7 +150,7 @@ export function StatsView({ initial }: { initial: Stats }) {
           For every market account in the registry the server reads the signature history, then the parsed transactions, and keeps each successful pm-AMM <span className="num">swap</span> instruction. The trader is the instruction's signer, not the fee payer, because the sponsor pays fees. Volume is the change in the trader's mUSDC balance. Creator fees are the inbound mUSDC to the creator account in the same transaction. Team wallets are listed in <span className="num">team-wallets.json</span>.
         </div>
         <div className="num" style={{ fontSize: 12, color: 'var(--color-ink-3)' }}>
-          as of {etFull(Math.floor(s.at / 1000))} \u00b7 refreshed every 60 s \u00b7 {s.done}/{s.total} markets read{err ? ' \u00b7 ' + err : ''}{s.errors.length ? ' \u00b7 rpc retry: ' + s.errors.length : ''}
+          as of {etFull(Math.floor(s.at / 1000))} · refreshed every 60 s · {s.done}/{s.total} markets read{err ? ' · ' + err : ''}{s.errors.length ? ' · rpc retry: ' + s.errors.length : ''}
         </div>
       </section>
     </div>

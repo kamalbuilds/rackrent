@@ -15,8 +15,7 @@ const DIRECTIONS = ['UsdcToYes', 'UsdcToNo', 'YesToUsdc', 'NoToUsdc', 'YesToNo',
 // swap accounts: signer, market, collateral_mint, yes_mint, no_mint, vault, user_collateral, user_yes, user_no, dao_usdc, creator_usdc, token_program
 const A = { signer: 0, market: 1, userUsdc: 6, creatorUsdc: 10 };
 const TTL = 60_000;
-const BATCH = 5;
-const PAUSE = 350;
+const PAUSE = 250;
 
 export interface Swap { sig: string; market: string; signer: string; dir: string; usdc: number; fee: number; ts: number }
 export interface MarketStat {
@@ -105,8 +104,8 @@ async function listSigs(pda: PublicKey): Promise<string[]> {
   }
 }
 
-function aggregate(c: Cache, reg: ReturnType<typeof readRegistry>, done: number, total: number, errors: string[], computing: boolean): Stats {
-  const team = new Set(readTeam());
+export function aggregate(c: Pick<Cache, 'swaps'>, reg: ReturnType<typeof readRegistry>, done: number, total: number, errors: string[], computing: boolean, teamList: string[] = readTeam()): Stats {
+  const team = new Set(teamList);
   const targets = [
     ...reg.markets.map((m) => ({ pda: m.pda, name: m.name, gpu: m.gpu, dates: m.dates, strike: m.strike as number | null })),
     ...reg.groups.flatMap((gr) => gr.legs.map((l) => ({ pda: l.pda, name: l.name ? gr.name + ' / ' + l.name : gr.name, gpu: gr.gpu as string, dates: gr.dates, strike: null as number | null }))),
@@ -143,22 +142,31 @@ async function refresh(c: Cache) {
   const errors: string[] = [];
   let done = 0;
   c.stats = aggregate(c, reg, 0, pdas.length, errors, true);
-  for (const pda of pdas) {
-    try {
+  const readOne = async (pda: string) => {
+    {
       const sigs = await listSigs(new PublicKey(pda));
       const fresh = sigs.filter((s) => !c.swaps.has(s));
-      for (let i = 0; i < fresh.length; i += BATCH) {
-        const chunk = fresh.slice(i, i + BATCH);
+      // single calls: the shared devnet RPC rejects JSON-RPC batches ("Too many requests for a specific RPC call")
+      for (const sig of fresh) {
         await sleep(PAUSE);
-        const txs = await serverConnection().getParsedTransactions(chunk, { maxSupportedTransactionVersion: 0, commitment: 'confirmed' });
-        txs.forEach((tx, j) => { if (tx) c.swaps.set(chunk[j], swapsFrom(chunk[j], tx)); });
+        const tx = await serverConnection().getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: 'confirmed' });
+        if (tx) c.swaps.set(sig, swapsFrom(sig, tx));
       }
-    } catch (e) {
-      errors.push(pda.slice(0, 6) + ': ' + (e as Error).message.slice(0, 120));
     }
-    done++;
-    c.stats = aggregate(c, reg, done, pdas.length, errors, done < pdas.length);
+  };
+  // a market that hits the RPC rate limit is retried after a pause; only a market that keeps failing is reported
+  let queue = pdas;
+  for (let round = 0; round < 4 && queue.length; round++) {
+    const failed: string[] = [];
+    errors.length = 0;
+    for (const pda of queue) {
+      try { await readOne(pda); done++; } catch (e) { failed.push(pda); errors.push(pda.slice(0, 6) + ': ' + (e as Error).message.slice(0, 100)); }
+      c.stats = aggregate(c, reg, done, pdas.length, errors, true);
+    }
+    queue = failed;
+    if (queue.length) await sleep(4000 * (round + 1));
   }
+  c.stats = aggregate(c, reg, done, pdas.length, errors, false);
   persist(c);
 }
 
@@ -169,7 +177,9 @@ export async function getStats(waitMs = 25_000): Promise<Stats> {
   if (!fresh && !c.inflight) {
     c.inflight = refresh(c).catch((e) => { console.error('stats refresh failed', e); if (c.stats) c.stats = { ...c.stats, computing: false, errors: [...c.stats.errors, (e as Error).message] }; }).finally(() => { c.inflight = null; });
   }
-  if (!c.stats || (c.stats.done === 0 && c.inflight)) await Promise.race([c.inflight, sleep(waitMs)]);
+  // first visit: give the chain read a few seconds, then render whatever is indexed so far (the client keeps polling)
+  const until = Date.now() + waitMs;
+  while (c.inflight && (!c.stats || c.stats.done === 0) && Date.now() < until) await sleep(250);
   return c.stats ?? aggregate(c, readRegistry(), 0, 0, ['stats not ready'], true);
 }
 
@@ -206,7 +216,7 @@ export async function getSettledView(): Promise<SettledView> {
   const now = Math.floor(Date.now() / 1000);
   const reg = readRegistry();
   const entries = readSettled();
-  const st = await Promise.race([getState().catch(() => null), sleep(6000).then(() => null)]);
+  const st = await Promise.race([getState().catch(() => null), sleep(2500).then(() => null)]);
   const onChain = new Map<string, boolean>();
   if (st) { for (const m of st.markets) onChain.set(m.pda, m.resolved); for (const gr of st.groups) onChain.set(gr.pda, gr.resolved); }
   const done = new Set(entries.map((e) => e.pda));

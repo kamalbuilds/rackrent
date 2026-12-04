@@ -35,14 +35,15 @@ function Cell({ label, children, sub }: { label: string; children: React.ReactNo
 }
 
 function Slip({ e }: { e: SettledRow }) {
-  const group = e.kind === 'group';
+  const kind: string = e.kind;
+  const group = kind === 'group';
   const margin = e.value - (e.strike ?? 0);
   const rev = revised(e.revisedLater);
   return (
     <article className="panel" style={{ boxShadow: 'inset 3px 0 0 var(--color-ember)', marginTop: 12 }}>
       <div className="panel-h" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0 }}>
-          <div className="label">{e.gpu} \u00b7 {e.kind === 'avg' ? 'weekly average' : e.kind === 'month' ? 'monthly average' : e.kind === 'group' ? 'monthly ladder' : 'daily'} \u00b7 {dateLabel(e.dates)}</div>
+          <div className="label">{e.gpu} · {kind === 'avg' ? 'weekly average' : kind === 'month' ? 'monthly average' : group ? 'monthly ladder' : 'daily'} · {dateLabel(e.dates)}</div>
           <h3 className="fig" style={{ fontSize: 30, marginTop: 6, overflowWrap: 'anywhere' }}>{e.name}</h3>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -66,7 +67,7 @@ function Slip({ e }: { e: SettledRow }) {
           <div className="kv"><span>Memo on the resolve tx</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.memo}</span></div>
           <div className="kv"><span>sha256 of the Ornn response</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.sha256}</span></div>
           <div className="kv"><span>Fetched</span><span>{etFull(toSecs(e.fetchedAt))}</span></div>
-          <div className="kv"><span>Closed</span><span>{etDateTime(e.endTs)}</span></div>
+          <div className="kv"><span>Closed</span><span>{etDateTime(e.endTs - 1)}</span></div>
           <div className="kv"><span>Resolve tx</span><span>{short(e.sig, 6)}</span></div>
           {e.source ? <div className="kv"><span>Source</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.source}</span></div> : null}
         </div>
@@ -88,10 +89,10 @@ function Awaiting({ rows, total }: { rows: PendingRow[]; total: number }) {
       {rows.map((m) => (
         <div key={m.pda} className="unit" style={{ gridTemplateColumns: 'minmax(180px, 1.4fr) minmax(150px, 1fr) auto' }}>
           <div style={{ minWidth: 0 }}>
-            <div className="label">{m.gpu} \u00b7 {dateLabel(m.dates)}</div>
+            <div className="label">{m.gpu} · {dateLabel(m.dates)}</div>
             <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
           </div>
-          <div className="num" style={{ fontSize: 12 }}>closes {etDateTime(m.endTs)}</div>
+          <div className="num" style={{ fontSize: 12 }}>closes {etDateTime(m.endTs - 1)}</div>
           <span className="chip"><span className="led" />awaiting Ornn print</span>
         </div>
       ))}
@@ -148,7 +149,7 @@ function Lag({ lag }: { lag: SettledView['lag'] }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             {lag.baseline.map((b) => (
               <div key={b.gpu} className="inset" style={{ padding: 14 }}>
-                <div className="label">{b.gpu} \u00b7 latest dated {b.latestDate}</div>
+                <div className="label">{b.gpu} · latest dated {b.latestDate}</div>
                 <div className="fig" style={{ fontSize: 44, marginTop: 6 }}>within {dur(b.upperBoundSecs)}</div>
                 <div className="num" style={{ fontSize: 12, marginTop: 6, color: 'var(--color-ink-2)' }}>
                   {usd(b.latestValue)} was already published when the keeper first fetched, {etFull(Math.floor(Date.parse(b.seenAt) / 1000))}. Upper bound across {b.points} stored points.
@@ -197,7 +198,7 @@ export function SettledPage({ v }: { v: SettledView }) {
           <div className="fig" style={{ fontSize: 34 }}>Nothing has resolved yet.</div>
           <p style={{ margin: 0, maxWidth: 640, fontSize: 15 }}>
             {next
-              ? <>The first market to close is <b>{next.name}</b>, at {etDateTime(next.endTs)}. It resolves as soon as Ornn publishes the value dated {isoShort(next.dates[0])}; the keeper then writes the memo and the outcome in one transaction and this page fills with that slip.</>
+              ? <>The first market to close is <b>{next.name}</b>, at {etDateTime(next.endTs - 1)}. It resolves as soon as Ornn publishes the value dated {isoShort(next.dates[0])}; the keeper then writes the memo and the outcome in one transaction and this page fills with that slip.</>
               : <>No open market is left to resolve. New slips appear here as each market closes.</>}
           </p>
           {next ? <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}><Countdown target={next.endTs} now={v.now} /><span className="label">until the first close</span></div> : null}
