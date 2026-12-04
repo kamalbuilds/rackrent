@@ -1,8 +1,14 @@
 # Rackrent
 
-Bet on what an H100 or B200 GPU-hour will rent for. Rackrent lists daily, weekly and monthly strike markets on Solana, priced by the PREDICT pm-AMM and settled from the public Ornn compute price index.
+Bet on what an H100 or B200 GPU-hour will rent for. Rackrent lists daily and monthly strike markets on Solana, priced by the PREDICT pm-AMM and settled from the public Ornn compute price index.
 
-The home page is the product: Ornn's 90-day rent history runs into a forward curve read straight off the live markets. Each dot is the rent the pool implies for an expiry (Dec 5, Dec 6, Dec 7, the week, the month), and Polymarket's implied monthly rent sits beside it as a hollow dot, so the gap between venues is visible at a glance.
+Live at https://rackrent.vercel.app on Solana devnet.
+
+The home page is the product: Ornn's 90-day rent history runs into a forward curve read straight off the live markets. Each dot is the rent the pool implies for an expiry (Dec 5, Dec 6, Dec 7 and the December average), and Polymarket's implied monthly rent sits beside it as a hollow dot, so the gap between venues is visible at a glance.
+
+## What is live
+
+12 binary markets on devnet, all in `markets.json`: H100 dailies for Dec 5, Dec 6 and Dec 7 at $2.80, $2.90 and $3.00; B200 dailies for Dec 5 at $8.50 and $8.75; and H100 December average above $3.00. Three replay markets (an e2e run on the already published Dec 3 value) are settled and listed on /settled with their memos.
 
 ## Who it is for
 
@@ -33,12 +39,12 @@ pnpm install
 cp .env.example .env.local        # OPERATOR_KEYPAIR=/path/to/keypair.json, RPC_URL, SPONSOR_KEYPAIR
 node lib/settle.cjs               # settlement and seed math self-check
 pnpm seed                         # opens the catalogue on devnet (idempotent by name)
-pnpm keeper                       # one keeper tick; --loop 600 to run continuously; --boards opens the next daily board
+pnpm keeper                       # one keeper tick; --loop 600 to run continuously
 pnpm e2e                          # devnet proof: create, trade, resolve with memo evidence, claim
 pnpm build && pnpm start          # the app: /, /m/[pda], /settled, /stats
 ```
 
-A judge opens the app, gets a funded burner wallet in one tap (or connects Phantom or Solflare on devnet), buys YES or NO on a strike, and watches the curve move. Transactions are fee-sponsored, so a wallet with no SOL still trades.
+A judge opens the app, gets a funded burner wallet in one tap (any Wallet Standard wallet installed in the browser also appears in the wallet menu), buys YES or NO on a strike, and watches the curve move. Transactions are fee-sponsored, so a wallet with no SOL still trades.
 
 ## Evidence
 
@@ -55,8 +61,8 @@ Open the Solscan links with `?cluster=devnet`.
 ```
 app/          Next.js: /, /m/[pda], /settled, /stats, api routes (state, ornn, polymarket, sponsor)
 lib/          settle.cjs (pure settle and seed math), catalogue.cjs, chain.cjs (devnet plumbing)
-keeper/       keeper.cjs: ingest, resolve, claim LP residuals, open the next board
-scripts/      seed.cjs, e2e.cjs, verify.cjs, fund.cjs
+keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence
+scripts/      seed.cjs, e2e.cjs, verify.cjs
 snapshots/    raw Ornn responses and first-seen times
 markets.json  registry written by seed and keeper
 gtm/          users, demand and edge research
