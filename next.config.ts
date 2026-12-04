@@ -8,6 +8,8 @@ const config: NextConfig = {
     resolveAlias: { fs: { browser: './app/lib/shims/empty.ts' } },
   },
   poweredByHeader: false,
+  // The registry, settlements, team list and raw Ornn snapshots are read from disk at request time.
+  outputFileTracingIncludes: { '/**': ['./markets.json', './settled.json', './team-wallets.json', './snapshots/**/*'] },
 };
 
 export default config;

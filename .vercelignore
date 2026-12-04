@@ -1,0 +1,9 @@
+.keys
+.env
+.env.local
+.e2e
+.progress
+node_modules
+.next
+.vercel
+gtm
