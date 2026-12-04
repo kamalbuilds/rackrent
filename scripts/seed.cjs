@@ -29,6 +29,7 @@ async function main() {
     specs.push(...K.monthSpecs('H100', '2027-01', [2.8, 3.0, 3.2], hist.H100, ladJan));
     specs.push(...K.monthSpecs('B200', '2026-12', [8.5, 9.0, 9.5], hist.B200, null));
   }
+  if (process.env.SEED_NAME) { const keep = specs.filter((s) => s.name.includes(process.env.SEED_NAME)); specs.length = 0; specs.push(...keep); }
   const need = specs.filter((s) => !reg.markets.find((m) => m.name === s.name)).reduce((a, s) => a + s.deposit, 0);
   console.log('binaries planned', specs.length, 'mUSDC needed for the missing ones', need);
   if (DRY) { for (const s of specs) console.log(s.name, s.bps, s.deposit, s.seedSource || ''); return; }
