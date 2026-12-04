@@ -5,7 +5,7 @@ import { findByPda, useLive, useNow } from '@/lib/live';
 import { buildExpiries, dayLabel } from '@/lib/curve';
 import { useOrnn } from '@/lib/ornn-client';
 import { questionOf, rulesOf, TRUST } from '@/lib/rules';
-import { countdown, etFull, usd } from '@/lib/format';
+import { closeAt, countdown, usd } from '@/lib/format';
 import { short, solscanAcct, solscanTx } from '@/lib/constants';
 import type { Gpu, Live, LiveGroup, LiveLeg, LiveMarket, OrnnResponse, SettledEntry } from '@/lib/types';
 import { Ladder } from './ladder';
@@ -122,7 +122,7 @@ export function MarketView({ pda, ornn }: { pda: string; ornn: OrnnResponse | nu
             <div style={{ padding: '14px 18px', borderLeft: '1px solid var(--color-rule)' }}>
               <div className="label">{closed ? 'Closed' : 'Closes in'}</div>
               <div className="fig" style={{ fontSize: 40, marginTop: 10 }}>{closed ? '00:00:00' : countdown(endTs - now)}</div>
-              <div className="num muted" style={{ fontSize: 12, marginTop: 8 }}>{etFull(endTs)}</div>
+              <div className="num muted" style={{ fontSize: 12, marginTop: 8 }}>{closeAt(endTs)}</div>
             </div>
             <div style={{ padding: '14px 18px', borderLeft: '1px solid var(--color-rule)' }}>
               <div className="label">Last Ornn print</div>

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,7 +6,8 @@ import bs58 from 'bs58';
 import type { ParsedTransactionWithMeta, PartiallyDecodedInstruction, ParsedInstruction } from '@solana/web3.js';
 import { PublicKey } from '@solana/web3.js';
 import { PROGRAM_ID, USDC_MINT } from '../constants';
-import { getState, serverConnection } from './chain';
+import { getState, lastState, replayLive, serverConnection } from './chain';
+import { chainSettled } from './chain-settled';
 import { readRegistry, readSettled } from './registry';
 import type { SettledEntry } from '../types';
 
@@ -24,7 +26,7 @@ export interface MarketStat {
 }
 export interface Stats {
   at: number; computing: boolean; done: number; total: number; errors: string[];
-  teamWallets: number; markets: MarketStat[];
+  teamWallets: number; teamHash: string; markets: MarketStat[];
   totals: { trades: number; outsideTrades: number; wallets: number; outsideWallets: number; volume: number; outsideVolume: number; fees: number; marketsTraded: number; last: number };
   recent: (Swap & { team: boolean })[];
 }
@@ -55,6 +57,9 @@ export const readTeam = (): string[] => {
     throw e;
   }
 };
+
+// Identifies the team list a Stats value was classified with; a changed team-wallets.json changes it.
+export const teamHash = (list: string[] = readTeam()) => crypto.createHash('sha256').update([...list].sort().join('\n')).digest('hex').slice(0, 16);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isDecoded = (i: ParsedInstruction | PartiallyDecodedInstruction): i is PartiallyDecodedInstruction => 'data' in i;
@@ -126,7 +131,7 @@ export function aggregate(c: Pick<Cache, 'swaps'>, reg: ReturnType<typeof readRe
   const mine = all.filter((s) => pdas.has(s.market));
   const out = mine.filter((s) => !team.has(s.signer));
   return {
-    at: Date.now(), computing, done, total, errors, teamWallets: team.size, markets,
+    at: Date.now(), computing, done, total, errors, teamWallets: team.size, teamHash: teamHash(teamList), markets,
     totals: {
       trades: mine.length, outsideTrades: out.length, wallets: new Set(mine.map((s) => s.signer)).size, outsideWallets: new Set(out.map((s) => s.signer)).size,
       volume: mine.reduce((a, s) => a + s.usdc, 0), outsideVolume: out.reduce((a, s) => a + s.usdc, 0), fees: mine.reduce((a, s) => a + s.fee, 0),
@@ -173,6 +178,8 @@ async function refresh(c: Cache) {
 // Stale-while-revalidate: callers get the last result at once, a refresh older than 60 s runs in the background (sequential, small batches).
 export async function getStats(waitMs = 25_000): Promise<Stats> {
   const c = cache();
+  // classification depends on team-wallets.json: a changed file is re-aggregated from the indexed swaps at once, no RPC needed
+  if (c.stats && !c.stats.computing && c.stats.teamHash !== teamHash()) c.stats = aggregate(c, readRegistry(), c.stats.done, c.stats.total, c.stats.errors, false);
   const fresh = c.stats && !c.stats.computing && Date.now() - c.stats.at < TTL;
   if (!fresh && !c.inflight) {
     c.inflight = refresh(c).catch((e) => { console.error('stats refresh failed', e); if (c.stats) c.stats = { ...c.stats, computing: false, errors: [...c.stats.errors, (e as Error).message] }; }).finally(() => { c.inflight = null; });
@@ -215,10 +222,21 @@ function readFirstSeen(): FirstSeenRow[] {
 export async function getSettledView(): Promise<SettledView> {
   const now = Math.floor(Date.now() / 1000);
   const reg = readRegistry();
-  const entries = readSettled();
-  const st = await Promise.race([getState().catch(() => null), sleep(2500).then(() => null)]);
+  // A slow RPC falls back to the last good state: a resolved market never un-resolves.
+  const st = (await Promise.race([getState().catch(() => null), sleep(9000).then(() => null)])) ?? lastState();
   const onChain = new Map<string, boolean>();
   if (st) { for (const m of st.markets) onChain.set(m.pda, m.resolved); for (const gr of st.groups) onChain.set(gr.pda, gr.resolved); }
+  // Every market (and replay) the chain says is resolved gets its row from the memo on its resolve transaction;
+  // settled.json, when it has the same pda, wins field by field.
+  const live = st ? [...st.markets, ...replayLive()] : [];
+  const resolvedOnChain = live.filter((m) => m.resolved && (m.winningSide === 1 || m.winningSide === 2));
+  for (const m of replayLive()) if (st) onChain.set(m.pda, m.resolved);
+  const fromChain = resolvedOnChain.length ? await chainSettled(resolvedOnChain, 8_000) : new Map<string, SettledEntry>();
+  const replayPdas = new Set(reg.replays.map((m) => m.pda));
+  const byPda = new Map<string, SettledEntry>();
+  for (const m of resolvedOnChain) { const c = fromChain.get(m.pda); if (c) byPda.set(m.pda, c); }
+  for (const e of readSettled()) byPda.set(e.pda, { ...byPda.get(e.pda), ...e, replay: byPda.get(e.pda)?.replay ?? (replayPdas.has(e.pda) || e.replay) });
+  const entries = [...byPda.values()];
   const done = new Set(entries.map((e) => e.pda));
   const open = [
     ...reg.markets.map((m) => ({ pda: m.pda, name: m.name, gpu: m.gpu as string, kind: m.kind as string, dates: m.dates, strike: m.strike as number | null, endTs: m.endTs })),

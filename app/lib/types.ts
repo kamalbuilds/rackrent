@@ -3,7 +3,7 @@ export type Kind = 'daily' | 'avg' | 'month';
 
 export interface RegMarket {
   name: string; pda: string; marketId: number; gpu: Gpu; kind: Kind; dates: string[];
-  strike: number; endTs: number; seedBps: number; seedSource?: string; deposit?: number; createSig?: string;
+  strike: number; endTs: number; seedBps: number; seedSource?: string; deposit?: number; createSig?: string; replay?: boolean;
 }
 export interface RegLeg { name: string; pda: string; lo: number | null; hi: number | null; bps: number; polymarketBps: number }
 export interface RegGroup {
@@ -14,6 +14,7 @@ export interface SettledEntry {
   pda: string; name: string; gpu: Gpu; kind: Kind; dates: string[]; strike: number; value: number;
   used?: unknown; outcome: 'yes' | 'no' | string; sig: string; memo: string; sha256: string; snapshot: string;
   fetchedAt: string | number; endTs: number; source?: string; sourcePage?: string; revisedLater?: number | string | boolean;
+  replay?: boolean; fromChain?: boolean; fallback?: boolean;
 }
 
 export interface Live {

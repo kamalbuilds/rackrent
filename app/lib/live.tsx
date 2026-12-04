@@ -14,7 +14,8 @@ export const useLive = () => {
 export function LiveProvider({ initial, children }: { initial: StateResponse | null; children: ReactNode }) {
   const [state, setState] = useState(initial);
   const [error, setError] = useState<string | null>(initial ? null : 'state unavailable');
-  const [updatedAt, setUpdatedAt] = useState(initial ? Date.now() : 0);
+  // seeded from the server clock so server and client render the same first frame
+  const [updatedAt, setUpdatedAt] = useState(initial ? initial.now * 1000 : 0);
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/state', { cache: 'no-store' });
@@ -52,8 +53,15 @@ export function findByPda(s: StateResponse | null, pda: string): Found | null {
   return null;
 }
 
+// First render uses the server's clock (identical in SSR and hydration), then the browser clock takes over after mount.
 export function useNow(intervalMs = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), intervalMs); return () => clearInterval(t); }, [intervalMs]);
-  return now;
+  const { state } = useLive();
+  const seed = (state?.now ?? 0) * 1000;
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(t);
+  }, [intervalMs]);
+  return now ?? seed;
 }

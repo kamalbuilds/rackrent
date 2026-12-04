@@ -1,5 +1,5 @@
 import type { LagPoint, PendingRow, SettledRow, SettledView } from '@/lib/server/stats';
-import { etDateTime, etFull, isoShort, usd } from '@/lib/format';
+import { closeAt, closeLabel, etFull, isoShort, usd } from '@/lib/format';
 import { short, solscanTx } from '@/lib/constants';
 import { CopyButton, Countdown } from './settled-parts';
 
@@ -47,6 +47,7 @@ function Slip({ e }: { e: SettledRow }) {
           <h3 className="fig" style={{ fontSize: 30, marginTop: 6, overflowWrap: 'anywhere' }}>{e.name}</h3>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {e.replay ? <span className="chip warn">replay</span> : null}
           {e.onChain === true ? <span className="chip live"><span className="led live" />resolved on chain</span> : e.onChain === false ? <span className="chip warn">chain not confirmed</span> : null}
           <Outcome o={e.outcome} />
         </div>
@@ -63,18 +64,19 @@ function Slip({ e }: { e: SettledRow }) {
             </>}
       </div>
       <div className="panel-b" style={{ display: 'grid', gap: 16 }}>
+        {e.replay ? <div className="num" style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>an e2e replay of an already published Ornn value</div> : null}
         <div className="inset" style={{ padding: '4px 14px' }}>
           <div className="kv"><span>Memo on the resolve tx</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.memo}</span></div>
           <div className="kv"><span>sha256 of the Ornn response</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.sha256}</span></div>
-          <div className="kv"><span>Fetched</span><span>{etFull(toSecs(e.fetchedAt))}</span></div>
-          <div className="kv"><span>Closed</span><span>{etDateTime(e.endTs - 1)}</span></div>
+          <div className="kv"><span>{e.fromChain ? 'Resolved (block time)' : 'Fetched'}</span><span>{etFull(toSecs(e.fetchedAt))}</span></div>
+          <div className="kv"><span>Closed</span><span>{closeAt(e.endTs)}</span></div>
           <div className="kv"><span>Resolve tx</span><span>{short(e.sig, 6)}</span></div>
           {e.source ? <div className="kv"><span>Source</span><span style={{ maxWidth: '72%', wordBreak: 'break-all', textAlign: 'left', fontSize: 12 }}>{e.source}</span></div> : null}
         </div>
         {rev ? <div className="chip warn" style={{ height: 'auto', padding: '6px 12px', whiteSpace: 'normal' }}>{rev}. The market stays resolved on the value first published.</div> : null}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a className="btn btn-primary btn-sm" href={solscanTx(e.sig)} target="_blank" rel="noreferrer">Resolve tx and memo on Solscan</a>
-          <a className="btn btn-ghost btn-sm" href={snapHref(e.snapshot)} target="_blank" rel="noreferrer">Raw snapshot</a>
+          {e.snapshot ? <a className="btn btn-ghost btn-sm" href={snapHref(e.snapshot)} target="_blank" rel="noreferrer">Raw snapshot</a> : null}
           {e.sourcePage ? <a className="btn btn-ghost btn-sm" href={e.sourcePage} target="_blank" rel="noreferrer">Ornn page</a> : null}
           <CopyButton text={`node scripts/verify.cjs ${e.pda}`} label="Copy verify command" />
         </div>
@@ -92,7 +94,7 @@ function Awaiting({ rows, total }: { rows: PendingRow[]; total: number }) {
             <div className="label">{m.gpu} · {dateLabel(m.dates)}</div>
             <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
           </div>
-          <div className="num" style={{ fontSize: 12 }}>closes {etDateTime(m.endTs - 1)}</div>
+          <div className="num" style={{ fontSize: 12 }}>{closeLabel(m.endTs)}</div>
           <span className="chip"><span className="led" />awaiting Ornn print</span>
         </div>
       ))}
@@ -164,8 +166,10 @@ function Lag({ lag }: { lag: SettledView['lag'] }) {
 }
 
 export function SettledPage({ v }: { v: SettledView }) {
-  const yes = v.entries.filter((e) => e.outcome === 'yes').length;
-  const no = v.entries.filter((e) => e.outcome === 'no').length;
+  const real = v.entries.filter((e) => !e.replay);
+  const replays = v.entries.filter((e) => e.replay);
+  const yes = real.filter((e) => e.outcome === 'yes').length;
+  const no = real.filter((e) => e.outcome === 'no').length;
   const next = v.pending[0];
   return (
     <div className="wrap" style={{ paddingTop: 40 }}>
@@ -178,7 +182,7 @@ export function SettledPage({ v }: { v: SettledView }) {
       </p>
 
       <div className="panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginTop: 28 }}>
-        <div style={{ padding: '14px 20px' }}><div className="label">Resolved</div><div className="fig" style={{ fontSize: 56, marginTop: 6 }}>{v.entries.length}</div></div>
+        <div style={{ padding: '14px 20px' }}><div className="label">Resolved</div><div className="fig" style={{ fontSize: 56, marginTop: 6 }}>{real.length}</div>{replays.length > 0 ? <div className="num" style={{ fontSize: 12, marginTop: 6, color: 'var(--color-ink-2)' }}>plus {replays.length} replay{replays.length === 1 ? '' : 's'} below</div> : null}</div>
         <div style={{ padding: '14px 20px', borderLeft: '1px solid var(--color-rule)' }}>
           <div className="label">YES / NO</div>
           <div className="fig" style={{ fontSize: 56, marginTop: 6 }}><span className="up">{yes}</span><span style={{ color: 'var(--color-ink-3)' }}> / </span><span className="down">{no}</span></div>
@@ -191,14 +195,14 @@ export function SettledPage({ v }: { v: SettledView }) {
       </div>
 
       <h2 className="label" style={{ margin: '40px 0 0' }}>Resolved markets</h2>
-      {v.entries.length > 0 ? (
-        v.entries.map((e) => <Slip key={e.pda} e={e} />)
+      {real.length > 0 ? (
+        real.map((e) => <Slip key={e.pda} e={e} />)
       ) : (
         <section className="panel" style={{ marginTop: 12, padding: '28px 24px', display: 'grid', gap: 12 }}>
           <div className="fig" style={{ fontSize: 34 }}>Nothing has resolved yet.</div>
           <p style={{ margin: 0, maxWidth: 640, fontSize: 15 }}>
             {next
-              ? <>The first market to close is <b>{next.name}</b>, at {etDateTime(next.endTs - 1)}. It resolves as soon as Ornn publishes the value dated {isoShort(next.dates[0])}; the keeper then writes the memo and the outcome in one transaction and this page fills with that slip.</>
+              ? <>The first market to close is <b>{next.name}</b>, at {closeAt(next.endTs)}. It resolves as soon as Ornn publishes the value dated {isoShort(next.dates[0])}; the keeper then writes the memo and the outcome in one transaction and this page fills with that slip.</>
               : <>No open market is left to resolve. New slips appear here as each market closes.</>}
           </p>
           {next ? <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}><Countdown target={next.endTs} now={v.now} /><span className="label">until the first close</span></div> : null}
@@ -209,6 +213,13 @@ export function SettledPage({ v }: { v: SettledView }) {
         <>
           <h2 className="label" style={{ margin: '40px 0 12px' }}>Closing next</h2>
           <Awaiting rows={v.pending} total={v.pendingTotal} />
+        </>
+      ) : null}
+
+      {replays.length > 0 ? (
+        <>
+          <h2 className="label" style={{ margin: '40px 0 0' }}>Replays</h2>
+          {replays.map((e) => <Slip key={e.pda} e={e} />)}
         </>
       ) : null}
 

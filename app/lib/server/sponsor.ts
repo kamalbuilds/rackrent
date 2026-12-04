@@ -15,9 +15,10 @@ const g = globalThis as unknown as { __rrSponsor?: Keypair; __rrHits?: Map<strin
 // The keypair file path comes from env SPONSOR_KEYPAIR; the secret never leaves this module.
 export function sponsorKeypair(): Keypair {
   if (g.__rrSponsor) return g.__rrSponsor;
+  const inline = process.env.SPONSOR_KEYPAIR_JSON; // hosted deployments inject the key as a server-side secret
   const p = process.env.SPONSOR_KEYPAIR;
-  if (!p) throw new Error('SPONSOR_KEYPAIR is not set');
-  g.__rrSponsor = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, 'utf8'))));
+  if (!inline && !p) throw new Error('SPONSOR_KEYPAIR is not set');
+  g.__rrSponsor = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(inline ?? fs.readFileSync(p as string, 'utf8'))));
   return g.__rrSponsor;
 }
 

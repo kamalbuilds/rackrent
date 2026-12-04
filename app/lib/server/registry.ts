@@ -12,8 +12,10 @@ const read = <T,>(file: string, fallback: T): T => {
 };
 
 // markets.json grows while the app runs, so it is read at request time.
+// Replays (e2e re-resolutions of already published values) only ever reach /settled, and a group with no legs is not a market.
 export const readRegistry = () => {
-  const j = read<{ markets: RegMarket[]; groups: RegGroup[] }>('markets.json', { markets: [], groups: [] });
-  return { markets: j.markets ?? [], groups: (j.groups ?? []).map((g) => ({ ...g, legs: g.legs ?? [] })) };
+  const j = read<{ markets: RegMarket[]; groups: (RegGroup & { legCount?: number })[]; replays?: RegMarket[] }>('markets.json', { markets: [], groups: [] });
+  const groups = (j.groups ?? []).map((g) => ({ ...g, legs: g.legs ?? [] })).filter((g) => g.legs.length > 0 && (g.legCount === undefined || g.legCount === g.legs.length));
+  return { markets: (j.markets ?? []).filter((m) => !m.replay), groups, replays: (j.replays ?? []).map((m) => ({ ...m, replay: true })) };
 };
 export const readSettled = (): SettledEntry[] => read<{ entries?: SettledEntry[] }>('settled.json', {}).entries ?? [];

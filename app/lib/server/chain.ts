@@ -7,7 +7,7 @@ import { getPolyLadder } from './polymarket';
 import { retryFetch } from './rpc-fetch';
 import { readRegistry, readSettled } from './registry';
 
-const g = globalThis as unknown as { __rrConn?: Connection; __rrState?: { at: number; value: StateResponse }; __rrInflight?: Promise<StateResponse> };
+const g = globalThis as unknown as { __rrConn?: Connection; __rrState?: { at: number; value: StateResponse }; __rrInflight?: Promise<StateResponse>; __rrReplays?: LiveMarket[] };
 
 export const serverConnection = () => (g.__rrConn ??= new Connection(process.env.RPC_URL || PUBLIC_RPC, { commitment: 'confirmed', fetch: retryFetch as typeof fetch, disableRetryOnRateLimit: true }));
 export const serverClient = () => PmAmmClient.readOnly(serverConnection(), PROGRAM_ID, USDC_MINT);
@@ -54,10 +54,15 @@ async function build(): Promise<StateResponse> {
   const legs = reg.groups.flatMap((gr) => gr.legs.map((l) => ({ l, gp: gr.pda })));
   const mkKeys = [...reg.markets.map((m) => m.pda), ...legs.map((x) => x.l.pda)].map((p) => new PublicKey(p));
   const coder = client.program.coder.accounts;
-  const raws = await fetchRaw([...mkKeys, ...reg.groups.map((x) => new PublicKey(x.pda))]);
+  const raws = await fetchRaw([...mkKeys, ...reg.groups.map((x) => new PublicKey(x.pda)), ...reg.replays.map((x) => new PublicKey(x.pda))]);
   const accs = raws.slice(0, mkKeys.length).map((r) => (r ? (coder.decode('market', r.data) as MarketAcc) : null));
-  const gaccs = raws.slice(mkKeys.length).map((r) => (r ? (coder.decode('groupMarket', r.data) as GroupAcc) : null));
+  const gaccs = raws.slice(mkKeys.length, mkKeys.length + reg.groups.length).map((r) => (r ? (coder.decode('groupMarket', r.data) as GroupAcc) : null));
   const markets: LiveMarket[] = reg.markets.map((m, i) => ({ ...m, ...liveFrom(accs[i], now) }));
+  // Replays ride the same batched read but stay out of the state payload: only /settled shows them.
+  g.__rrReplays = reg.replays.map((m, i) => {
+    const r = raws[mkKeys.length + reg.groups.length + i];
+    return { ...m, ...liveFrom(r ? (coder.decode('market', r.data) as MarketAcc) : null, now) } as LiveMarket;
+  });
   const legLive: LiveLeg[] = legs.map((x, i) => ({ ...x.l, groupPda: x.gp, ...liveFrom(accs[reg.markets.length + i], now) }));
   const groups: LiveGroup[] = reg.groups.map((gr, i) => {
     const ga = gaccs[i];
@@ -68,8 +73,12 @@ async function build(): Promise<StateResponse> {
   await Promise.all(yms.map(async (ym) => {
     try { polymarket[ym] = await getPolyLadder(ym); } catch (e) { errors.push(`polymarket ${ym}: ${(e as Error).message}`); }
   }));
-  return { now, markets, groups, settled: readSettled(), polymarket, errors };
+  const replayPdas = new Set(reg.replays.map((r) => r.pda));
+  return { now, markets, groups, settled: readSettled().filter((e) => !replayPdas.has(e.pda) && !e.replay), polymarket, errors };
 }
+
+export const lastState = (): StateResponse | null => g.__rrState?.value ?? null;
+export const replayLive = (): LiveMarket[] => g.__rrReplays ?? [];
 
 // 5 s cache, concurrent callers share one fetch. A failed refresh serves the last good state with the error attached.
 export async function getState(): Promise<StateResponse> {

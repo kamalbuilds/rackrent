@@ -17,9 +17,10 @@ export interface TradeTarget extends Live { pda: string; name: string; endTs: nu
 
 const PRESETS = [5, 25];
 
+const SLIPPAGE_RE = /Slippage|0x1777|6007/i;
 function friendly(e: unknown): string {
   const m = (e as Error)?.message ?? String(e);
-  if (/Slippage|0x1775|SlippageExceeded/i.test(m)) return 'The price moved while signing. Try again.';
+  if (/Slippage|0x1777|SlippageExceeded/i.test(m)) return 'The price moved while signing. Try again.';
   if (/insufficient funds|0x1\b/i.test(m)) return 'Not enough mUSDC for this trade.';
   return m.length > 220 ? m.slice(0, 220) + '...' : m;
 }
@@ -89,25 +90,40 @@ export function TradePanel({ m }: { m: TradeTarget }) {
   const usdc = w.balances?.usdc ?? 0;
   const winTokens = m.resolved ? (m.winningSide === 1 ? hold?.yes : m.winningSide === 2 ? hold?.no : 0) ?? 0 : 0;
 
-  const run = async (label: string, build: (payer: PublicKey) => Promise<import('@solana/web3.js').TransactionInstruction[]>, done: string) => {
-    if (!w.signer) return;
+  const run = async (label: string, build: (payer: PublicKey) => Promise<import('@solana/web3.js').TransactionInstruction[]>, done: string): Promise<'ok' | 'slippage' | 'fail'> => {
+    if (!w.signer) return 'fail';
     setBusy(label);
     try {
       const r = await sendTx(build, w.signer, w.balances?.sol ?? 0);
       toast({ tone: 'ok', title: done, body: r.sponsored ? 'Network fee paid by Rackrent' : undefined, href: solscanTx(r.signature), hrefLabel: 'View on Solscan' });
       await Promise.all([w.refresh(), loadHold(), refresh()]);
       setTimeout(() => void refresh(), 3000);
+      return 'ok';
     } catch (e) {
-      if (e instanceof UserCancelled) toast({ tone: 'info', title: 'Signature declined' });
-      else toast({ tone: 'err', title: 'Transaction did not go through', body: friendly(e) });
+      if (e instanceof UserCancelled) { toast({ tone: 'info', title: 'Signature declined' }); return 'fail'; }
+      if (label === 'buy' && SLIPPAGE_RE.test(String((e as Error)?.message ?? e))) return 'slippage';
+      toast({ tone: 'err', title: 'Transaction did not go through', body: friendly(e) });
+      return 'fail';
     } finally { setBusy(null); }
   };
 
-  const buy = () => {
+  // The program accrues liquidity before it prices a swap, so the payout drifts with time since the last touch.
+  // Every attempt re-simulates right before signing (minOut = 99% of that fresh quote) and one slippage revert is retried on a fresh quote.
+  const buy = async () => {
     if (!user || !m.authority || !simOut) return;
     const direction: SwapDirection = side === 'yes' ? 'usdcToYes' : 'usdcToNo';
-    const minOut = Math.floor(simOut * 0.99);
-    void run('buy', (payer) => swapIxs({ user, payer, market: new PublicKey(m.pda), authority: new PublicKey(m.authority), direction, amountIn: raw, minOut }), `Bought ${side.toUpperCase()}: ${num(simOut / 1e6, 2)} tokens for ${usd(amount)}`);
+    const market = new PublicKey(m.pda);
+    const authority = new PublicKey(m.authority);
+    const c = getClient();
+    const outMint = side === 'yes' ? c.yesMint(market) : c.noMint(market);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const fresh = await simulateBuy({ user, payer: authority, market, authority, direction, amountIn: raw }, outMint);
+      const q = 'out' in fresh ? fresh.out : simOut;
+      const minOut = Math.floor(q * 0.99);
+      const r = await run('buy', (payer) => swapIxs({ user, payer, market, authority, direction, amountIn: raw, minOut }), `Bought ${side.toUpperCase()}: ${num(q / 1e6, 2)} tokens for ${usd(amount)}`);
+      if (r !== 'slippage') return;
+    }
+    toast({ tone: 'err', title: 'Transaction did not go through', body: 'The price kept moving. Try again.' });
   };
   const claim = () => user && void run('claim', (payer) => claimIxs(user, payer, new PublicKey(m.pda)), `Claimed ${usd(winTokens / 1e6)} mUSDC`);
 

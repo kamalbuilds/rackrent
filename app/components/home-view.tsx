@@ -5,7 +5,7 @@ import { useLive, useNow } from '@/lib/live';
 import { buildExpiries } from '@/lib/curve';
 import { useOrnn } from '@/lib/ornn-client';
 import type { Gpu, OrnnResponse } from '@/lib/types';
-import { countdown, etClock, etDateTime, usd } from '@/lib/format';
+import { closeLabel, countdown, etClock, usd } from '@/lib/format';
 import { dayLabel } from '@/lib/curve';
 import { CurveChart } from './curve-chart';
 import { Ladder } from './ladder';
@@ -92,7 +92,7 @@ export function HomeView({ ornn }: { ornn: Record<Gpu, OrnnResponse | null> }) {
           </div>
           {ladderExp && (
             <div className="num" style={{ fontSize: 13, textAlign: 'right' }}>
-              <div>closes {etDateTime(ladderExp.endTs)}</div>
+              <div>{closeLabel(ladderExp.endTs)}</div>
               <div style={{ color: 'var(--color-ember-ink)', fontWeight: 600 }}>{countdown(ladderExp.endTs - nowSecs)} left</div>
             </div>
           )}

@@ -56,7 +56,7 @@ export function WalletButton() {
                   <img src={a.icon} alt="" width={16} height={16} /> Connect {a.name}
                 </button>
               ))}
-              {!w.adapters.some((a) => a.installed) && <p className="muted" style={{ margin: 0, fontSize: 12 }}>Phantom or Solflare (set to devnet) appear here when installed.</p>}
+              {!w.adapters.some((a) => a.installed) && <p className="muted" style={{ margin: 0, fontSize: 12 }}>Wallet Standard wallets installed in this browser appear here.</p>}
             </div>
           </div>
           {w.mode === 'burner' && (

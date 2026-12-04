@@ -6,6 +6,9 @@ export const num = (x: number, d = 2) => x.toLocaleString('en-US', { minimumFrac
 export const micro = (raw: number, d = 2) => num(raw / 1e6, d);
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: ET, ...opts });
+// One close-time format everywhere: a market dated Dec 5 closes at 23:59:59 ET on Dec 5 (endTs is the next ET midnight).
+export const closeAt = (endTs: number) => fmt({ month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date((endTs - 1) * 1000)).replace(/\u202f/g, ' ') + ' ET';
+export const closeLabel = (endTs: number) => 'Closes ' + closeAt(endTs);
 export const etDateTime = (ts: number) => fmt({ month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' }).format(new Date(ts * 1000));
 export const etClock = (ms: number) => fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(ms));
 export const etFull = (ts: number) => fmt({ weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZoneName: 'short' }).format(new Date(ts * 1000));

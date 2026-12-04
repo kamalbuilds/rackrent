@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { Expiry } from '@/lib/curve';
 import { dayLabel } from '@/lib/curve';
 import type { OrnnPoint } from '@/lib/types';
-import { countdown, etDateTime, pct, usd } from '@/lib/format';
+import { closeLabel, countdown, pct, usd } from '@/lib/format';
 
 function useTween(target: number[], ms = 750): number[] {
   const [cur, setCur] = useState(target);
@@ -191,7 +191,7 @@ export function CurveChart({ gpu, history, expiries, todayIso, nowSecs }: { gpu:
           <div className="label" style={{ color: '#cfc9b8' }}>{hovSlot.exp.label} &middot; {hover.poly ? 'Polymarket' : 'Rackrent'}</div>
           <div className="fig" style={{ fontSize: 30, margin: '4px 0' }}>{usd(hover.poly && hovSlot.polyF !== null ? hovSlot.polyF : hovSlot.F)}<span className="num" style={{ fontSize: 12, color: '#cfc9b8' }}> /hr</span></div>
           {!hover.poly && !hovSlot.point && <div className="num" style={{ fontSize: 11, color: '#cfc9b8' }}>one-sigma {usd(hovSlot.sigma)} &middot; fit on {hovSlot.exp.fit?.n} strikes</div>}
-          {!hover.poly && <div className="num" style={{ fontSize: 11, color: '#cfc9b8' }}>closes {etDateTime(hovSlot.exp.endTs)}</div>}
+          {!hover.poly && <div className="num" style={{ fontSize: 11, color: '#cfc9b8' }}>{closeLabel(hovSlot.exp.endTs)}</div>}
           {!hover.poly && <div className="num" style={{ fontSize: 11, color: 'var(--color-ember)', marginTop: 6 }}>Click to trade the {usd(hovSlot.exp.atm.strike)} strike</div>}
         </div>
       )}
