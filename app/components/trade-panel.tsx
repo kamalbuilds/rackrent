@@ -1,0 +1,190 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PublicKey } from '@solana/web3.js';
+import type { SwapDirection } from '@pm-amm/sdk';
+import { USDC_MINT, solscanTx } from '@/lib/constants';
+import { getClient, getHoldings, type Holdings } from '@/lib/chain-client';
+import { claimIxs, estimateBuy, simulateBuy, swapIxs } from '@/lib/trade';
+import { sendTx, UserCancelled } from '@/lib/tx';
+import { useRackWallet } from '@/lib/wallet';
+import { useToast } from '@/lib/toast';
+import { useLive, useNow } from '@/lib/live';
+import { num, usd } from '@/lib/format';
+import type { Live } from '@/lib/types';
+import { LpPanel } from './lp-panel';
+
+export interface TradeTarget extends Live { pda: string; name: string; endTs: number }
+
+const PRESETS = [5, 25];
+
+function friendly(e: unknown): string {
+  const m = (e as Error)?.message ?? String(e);
+  if (/Slippage|0x1775|SlippageExceeded/i.test(m)) return 'The price moved while signing. Try again.';
+  if (/insufficient funds|0x1\b/i.test(m)) return 'Not enough mUSDC for this trade.';
+  return m.length > 220 ? m.slice(0, 220) + '...' : m;
+}
+
+export function TradePanel({ m }: { m: TradeTarget }) {
+  const w = useRackWallet();
+  const toast = useToast();
+  const { refresh } = useLive();
+  const nowMs = useNow(1000);
+  const nowSecs = Math.floor(nowMs / 1000);
+  const [tab, setTab] = useState<'trade' | 'lp'>('trade');
+  const [side, setSide] = useState<'yes' | 'no'>('yes');
+  const [preset, setPreset] = useState<number | 'custom'>(5);
+  const [custom, setCustom] = useState('');
+  const [hold, setHold] = useState<Holdings | null>(null);
+  const [sim, setSim] = useState<{ key: string; out: number | null; error?: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const closed = nowSecs >= m.endTs;
+  const user = w.signer?.publicKey ?? null;
+  const userKey = user?.toBase58() ?? '';
+  const amount = preset === 'custom' ? Number(custom) || 0 : preset;
+  const raw = Math.floor(amount * 1e6);
+  const price = m.price ?? 0.5;
+
+  const loadHold = useCallback(async () => {
+    if (!user) return;
+    try { setHold(await getHoldings(user, new PublicKey(m.pda))); } catch { /* next poll */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userKey, m.pda]);
+  useEffect(() => {
+    setHold(null);
+    void loadHold();
+    const t = setInterval(() => void loadHold(), 12_000);
+    return () => clearInterval(t);
+  }, [loadHold]);
+
+  const est = useMemo(() => (raw > 0 && !closed && !m.resolved ? estimateBuy(m, nowSecs, side, raw) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [raw, side, m.reserveYes, m.reserveNo, m.lastAccrualTs, closed, m.resolved, Math.floor(nowSecs / 10)]);
+
+  // Exact on-chain quote: simulate the swap, read the output token account.
+  const simKey = `${m.pda}:${side}:${raw}:${userKey}:${m.reserveYes}:${m.reserveNo}`;
+  useEffect(() => {
+    if (!user || raw <= 0 || closed || m.resolved || !m.authority) { setSim(null); return; }
+    let live = true;
+    const t = setTimeout(async () => {
+      const direction: SwapDirection = side === 'yes' ? 'usdcToYes' : 'usdcToNo';
+      const market = new PublicKey(m.pda);
+      const c = getClient();
+      const r = await simulateBuy({ user, payer: new PublicKey(m.authority), market, authority: new PublicKey(m.authority), direction, amountIn: raw }, side === 'yes' ? c.yesMint(market) : c.noMint(market));
+      if (live) setSim({ key: simKey, out: 'out' in r ? r.out : null, error: 'error' in r ? r.error : undefined });
+    }, 450);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [simKey, closed, m.resolved]);
+  const simOut = sim && sim.key === simKey ? sim.out : undefined; // undefined = still quoting, null = failed
+  const simError = sim && sim.key === simKey ? sim.error : undefined;
+
+  const out = simOut ?? est?.output ?? 0;
+  const tokens = out / 1e6;
+  const avg = tokens > 0 ? amount / tokens : 0;
+  const after = est?.priceAfter ?? price;
+  const sideAfter = side === 'yes' ? after : 1 - after;
+  const sideBefore = side === 'yes' ? price : 1 - price;
+
+  const usdc = w.balances?.usdc ?? 0;
+  const winTokens = m.resolved ? (m.winningSide === 1 ? hold?.yes : m.winningSide === 2 ? hold?.no : 0) ?? 0 : 0;
+
+  const run = async (label: string, build: (payer: PublicKey) => Promise<import('@solana/web3.js').TransactionInstruction[]>, done: string) => {
+    if (!w.signer) return;
+    setBusy(label);
+    try {
+      const r = await sendTx(build, w.signer, w.balances?.sol ?? 0);
+      toast({ tone: 'ok', title: done, body: r.sponsored ? 'Network fee paid by Rackrent' : undefined, href: solscanTx(r.signature), hrefLabel: 'View on Solscan' });
+      await Promise.all([w.refresh(), loadHold(), refresh()]);
+      setTimeout(() => void refresh(), 3000);
+    } catch (e) {
+      if (e instanceof UserCancelled) toast({ tone: 'info', title: 'Signature declined' });
+      else toast({ tone: 'err', title: 'Transaction did not go through', body: friendly(e) });
+    } finally { setBusy(null); }
+  };
+
+  const buy = () => {
+    if (!user || !m.authority || !simOut) return;
+    const direction: SwapDirection = side === 'yes' ? 'usdcToYes' : 'usdcToNo';
+    const minOut = Math.floor(simOut * 0.99);
+    void run('buy', (payer) => swapIxs({ user, payer, market: new PublicKey(m.pda), authority: new PublicKey(m.authority), direction, amountIn: raw, minOut }), `Bought ${side.toUpperCase()}: ${num(simOut / 1e6, 2)} tokens for ${usd(amount)}`);
+  };
+  const claim = () => user && void run('claim', (payer) => claimIxs(user, payer, new PublicKey(m.pda)), `Claimed ${usd(winTokens / 1e6)} mUSDC`);
+
+  let cta: { text: string; disabled: boolean; onClick?: () => void } = { text: `Buy ${side.toUpperCase()} ${usd(amount)}`, disabled: false, onClick: buy };
+  if (closed || m.resolved) cta = { text: m.resolved ? 'Market resolved' : 'Trading closed', disabled: true };
+  else if (!user) cta = { text: 'Preparing wallet...', disabled: true };
+  else if (amount <= 0) cta = { text: 'Enter an amount', disabled: true };
+  else if (w.balances && usdc < amount) cta = { text: w.fund.s === 'funding' ? 'Funding wallet...' : 'Not enough mUSDC', disabled: true };
+  else if (simOut === undefined) cta = { text: 'Quoting on chain...', disabled: true };
+  else if (simOut === null) cta = { text: 'Quote unavailable', disabled: true };
+  if (busy === 'buy') cta = { text: 'Confirming on Solana...', disabled: true };
+
+  const impact = est && est.priceBefore > 0 ? Math.abs(est.priceAfter - est.priceBefore) / est.priceBefore : 0;
+
+  return (
+    <div className="panel">
+      <div className="panel-h">
+        <div className="seg" role="tablist" aria-label="Panel">
+          <button role="tab" aria-selected={tab === 'trade'} onClick={() => setTab('trade')}>Trade</button>
+          <button role="tab" aria-selected={tab === 'lp'} onClick={() => setTab('lp')}>Liquidity</button>
+        </div>
+        <span className="num" style={{ fontSize: 12, color: 'var(--color-ink-2)' }}>{w.balances ? `${num(usdc, 2)} mUSDC` : '...'}</span>
+      </div>
+
+      {tab === 'trade' ? (
+        <div className="panel-b" style={{ display: 'grid', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <button className={`btn btn-lg ${side === 'yes' ? 'btn-yes' : 'btn-ghost'}`} onClick={() => setSide('yes')} aria-pressed={side === 'yes'} disabled={closed || m.resolved}>
+              Buy YES <span className="num">{(price * 100).toFixed(1)}&cent;</span>
+            </button>
+            <button className={`btn btn-lg ${side === 'no' ? 'btn-no' : 'btn-ghost'}`} onClick={() => setSide('no')} aria-pressed={side === 'no'} disabled={closed || m.resolved}>
+              Buy NO <span className="num">{((1 - price) * 100).toFixed(1)}&cent;</span>
+            </button>
+          </div>
+
+          <div>
+            <div className="label" style={{ marginBottom: 6 }}>Amount in mUSDC</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.4fr', gap: 8 }}>
+              {PRESETS.map((p) => <button key={p} className={`btn btn-sm ${preset === p ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setPreset(p)} aria-pressed={preset === p} disabled={closed || m.resolved}>${p}</button>)}
+              <div className="field" style={{ height: 32, outline: preset === 'custom' ? '2px solid var(--color-ink)' : undefined }}>
+                <span>$</span>
+                <input inputMode="decimal" placeholder="Custom" value={custom} aria-label="Custom amount" disabled={closed || m.resolved}
+                  onFocus={() => setPreset('custom')} onChange={(e) => { setPreset('custom'); setCustom(e.target.value.replace(/[^0-9.]/g, '')); }} />
+              </div>
+            </div>
+          </div>
+
+          <div className="inset" style={{ padding: '10px 14px' }}>
+            <div className="kv"><span>You receive</span><span style={{ fontWeight: 600 }}>{out > 0 ? `${num(tokens, 2)} ${side.toUpperCase()}` : '-'}{simOut === undefined && est ? ' (est.)' : ''}</span></div>
+            <div className="kv"><span>Average price</span><span>{avg > 0 ? `${(avg * 100).toFixed(1)}\u00a2` : '-'}</span></div>
+            <div className="kv"><span>{side.toUpperCase()} price moves</span><span>{est ? `${(sideBefore * 100).toFixed(1)}\u00a2 \u2192 ${(sideAfter * 100).toFixed(1)}\u00a2 (${(impact * 100).toFixed(1)}%)` : '-'}</span></div>
+            <div className="kv"><span>Fee, 2% of amount</span><span>{est ? usd(est.fee / 1e6) : '-'}</span></div>
+            <div className="kv"><span>If {side.toUpperCase()} wins</span><span className="up">{tokens > 0 ? `+${usd(tokens - amount)} (pays ${usd(tokens)})` : '-'}</span></div>
+            <div className="kv"><span>If {side === 'yes' ? 'NO' : 'YES'} wins</span><span className="down">{amount > 0 ? `-${usd(amount)}` : '-'}</span></div>
+          </div>
+
+          <button className={`btn btn-lg btn-block ${side === 'yes' ? 'btn-yes' : 'btn-no'}`} disabled={cta.disabled} onClick={cta.onClick}>{cta.text}</button>
+          {w.fund.s === 'error' && usdc < 1 && <p style={{ margin: 0, fontSize: 13, color: 'var(--color-no)' }}>Faucet: {w.fund.reason}</p>}
+          {simOut === null && !closed && !m.resolved && <p className="muted" style={{ margin: 0, fontSize: 12, wordBreak: 'break-word' }}>The on-chain quote could not be read, so the order is held back. {simError ? simError.slice(0, 200) : ''}</p>}
+
+          <div style={{ borderTop: '1px dashed var(--color-rule)', paddingTop: 12 }}>
+            <div className="label" style={{ marginBottom: 8 }}>Your position</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div className="inset" style={{ padding: '8px 12px' }}><div className="label">YES tokens</div><div className="num" style={{ fontSize: 18, fontWeight: 600 }}>{hold ? num(hold.yes / 1e6, 2) : '...'}</div><div className="num muted" style={{ fontSize: 11 }}>{hold ? `worth ${usd((hold.yes / 1e6) * price)}` : ''}</div></div>
+              <div className="inset" style={{ padding: '8px 12px' }}><div className="label">NO tokens</div><div className="num" style={{ fontSize: 18, fontWeight: 600 }}>{hold ? num(hold.no / 1e6, 2) : '...'}</div><div className="num muted" style={{ fontSize: 11 }}>{hold ? `worth ${usd((hold.no / 1e6) * (1 - price))}` : ''}</div></div>
+            </div>
+            {m.resolved && (
+              <div style={{ marginTop: 10 }}>
+                {winTokens > 0 ? <button className="btn btn-ember btn-block" disabled={busy === 'claim'} onClick={claim}>{busy === 'claim' ? 'Claiming...' : `Claim ${usd(winTokens / 1e6)} mUSDC`}</button>
+                  : <p className="muted" style={{ margin: 0, fontSize: 13 }}>{hold ? 'No winning tokens in this wallet. Each winning token pays 1 mUSDC.' : ''}</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <LpPanel m={m} />
+      )}
+    </div>
+  );
+}

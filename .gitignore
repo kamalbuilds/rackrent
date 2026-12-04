@@ -5,5 +5,7 @@ node_modules
 .keys/
 .progress/
 .e2e/
+.uicraft-read.json
+next-env.d.ts
 *.tsbuildinfo
 snapshots/**/tmp-*
