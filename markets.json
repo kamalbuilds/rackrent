@@ -268,5 +268,43 @@
       "legs": [],
       "createSig": "5fef4KTWN8bzSNbgFuZZzfYinjRJvRMtFGKzhPaiQuUGckvvhZgy758KQmfFLqSTtfotnCBETypaR9Hz3Niw9vTp"
     }
+  ],
+  "replays": [
+    {
+      "name": "H100 Dec 3 > $2.80/hr (Ornn) [replay]",
+      "pda": "6eybMh51HosGGAEgM3JFQcvFtRKjc7WHjnzNfZfwYQP5",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-03"
+      ],
+      "strike": 2.8,
+      "endTs": 1796418521,
+      "replay": true
+    },
+    {
+      "name": "H100 Dec 3 > $2.92/hr (Ornn) [replay]",
+      "pda": "2RDuZUMqjKqRrgynaNj7N8gDSXUwAE1P9j9qgH8fxAyG",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-03"
+      ],
+      "strike": 2.92,
+      "endTs": 1796418384,
+      "replay": true
+    },
+    {
+      "name": "H100 Dec 3 > $2.92/hr (Ornn) [replay]",
+      "pda": "CkGFFyoUxuGaow6bQrKFXjcvTuzabUfH72FfJhZj78Sa",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-03"
+      ],
+      "strike": 2.92,
+      "endTs": 1796419036,
+      "replay": true
+    }
   ]
 }

@@ -45,6 +45,39 @@ function loadOrMake(name) {
   }
   ok((await c.usdcBalance(conn, opKp.publicKey)) >= 100 && (await c.usdcBalance(conn, trKp.publicKey)) >= 100, 'operator and trader hold mUSDC');
 
+  stepLog('stale market: a quote from the SDK formula reverts on chain, the simulated quote pays exactly what it quoted');
+  {
+    const { estimateSwapOutput } = require('@pm-amm/sdk/math');
+    const live = c.readJson(path.join(c.ROOT, 'markets.json'), { markets: [] }).markets.filter((x) => x.endTs > Math.floor(Date.now() / 1000) + 600);
+    let pick = null, pickAge = 0;
+    for (const lm of live) {
+      const mk = await opClient.fetchMarket(new c.PublicKey(lm.pda));
+      if (!mk || mk.resolved) continue;
+      const age = Math.floor(Date.now() / 1000) - Number(mk.lastAccrualTs.toString());
+      if (age > pickAge) { pick = { lm, mk }; pickAge = age; }
+    }
+    ok(pick && pickAge >= 600, 'found a registry market untouched for ' + pickAge + ' s (>= 600 s)');
+    const pda = new c.PublicKey(pick.lm.pda);
+    const st = c.marketState(pick.mk);
+    const amount = 2_000_000;
+    const formula = Math.floor(estimateSwapOutput(st.x, st.y, st.lEff, amount * 0.98, 'yes').output);
+    const bad = await c.simulateSwap(trClient, pda, 'usdcToYes', amount, Math.floor(formula * 0.99));
+    console.log('   ', pick.lm.name, 'stale', pickAge, 's; SDK formula', formula, 'tokens');
+    ok(bad.err && /0x1777/.test(bad.err), 'minOut = 0.99 x SDK formula reverts with SlippageExceeded (0x1777)');
+    const quote = await c.quoteSwap(trClient, pda, 'usdcToYes', amount);
+    const yesM = trClient.yesMint(pda);
+    const b0 = await c.tokenBalanceRaw(conn, yesM, trKp.publicKey);
+    const sig = await c.buy(trClient, pda, 'yes', amount);
+    note('swap stale market', sig);
+    const got = (await c.tokenBalanceRaw(conn, yesM, trKp.publicKey)) - b0;
+    const diff = got > quote ? got - quote : quote - got;
+    console.log('    simulated', quote.toString(), 'actual', got.toString(), 'formula over actual %', ((formula / Number(got) - 1) * 100).toFixed(2));
+    ok(diff <= quote / 1000n + 1n, 'simulated quote equals the tokens received (within 0.1%)');
+    ok(formula > Number(got) * 1.01, 'the SDK formula overstated the payout by more than the 1% slippage guard');
+  }
+
+  if (process.env.E2E_ONLY_STALE === '1') { console.log('\nE2E STALE PASS'); printSigs(); return; }
+
   stepLog('read live Ornn H100 history');
   const ornn = await c.fetchOrnn(S.ORNN('H100'));
   const hist = S.byDate(ornn.json.data);
@@ -155,6 +188,24 @@ function loadOrMake(name) {
     if (m.kase === 'YES') ok(delta >= yes - 1n && delta <= yes + 1n, 'YES case: claim pays 1 mUSDC per YES token (delta ' + delta + ' vs ' + yes + ')');
     else ok(delta === 0n, 'NO case: the YES claim pays 0');
   }
+  // Write the resolutions into the store: replay markets join markets.json (replays), their snapshots join snapshots/ so
+  // /settled and scripts/verify.cjs show them from chain and recompute them.
+  const storePath = path.join(c.ROOT, 'markets.json');
+  const store = c.readJson(storePath, { markets: [], groups: [], replays: [] });
+  store.replays = store.replays || [];
+  for (const m of markets) {
+    if (!store.replays.find((r) => r.pda === m.pda)) store.replays.push({ name: m.name, pda: m.pda, gpu: m.gpu, kind: m.kind, dates: m.dates, strike: m.strike, endTs: m.endTs, replay: true });
+  }
+  c.writeJson(storePath, store);
+  const rootSnaps = path.join(c.ROOT, 'snapshots');
+  const idx = c.readJson(path.join(rootSnaps, 'index.json'), {});
+  for (const [sha, rel] of Object.entries(c.readJson(path.join(TMP, 'snapshots', 'index.json'), {}))) {
+    if (idx[sha] && fs.existsSync(path.join(rootSnaps, idx[sha]))) continue;
+    fs.mkdirSync(path.dirname(path.join(rootSnaps, rel)), { recursive: true });
+    fs.copyFileSync(path.join(TMP, 'snapshots', rel), path.join(rootSnaps, rel));
+    idx[sha] = rel;
+  }
+  c.writeJson(path.join(rootSnaps, 'index.json'), idx);
   fs.rmSync(STATE);
   console.log('\nE2E PASS');
   printSigs();
