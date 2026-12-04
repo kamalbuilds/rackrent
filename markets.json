@@ -1,0 +1,226 @@
+{
+  "markets": [
+    {
+      "name": "H100 Dec 5 > $2.80/hr (Ornn)",
+      "pda": "A6tEM18t9M1YAdhA5xvqkedC9GKnGrTkzvvuk9CN1HZc",
+      "marketId": 50709397368865,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 2.8,
+      "endTs": 1796533200,
+      "seedBps": 7000,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "odyFeciPwWsW29zKgXfijACkUs3YgxnojMmBPCUUerF459Pr9skDgxHiNUa1syPrLdr4sGMUG2R3zjXKFbHEoSd"
+    },
+    {
+      "name": "H100 Dec 5 > $2.90/hr (Ornn)",
+      "pda": "7yyNr4Mjaj92RibBS7NGmDr5rSzcDv1BQis1wYkotrQt",
+      "marketId": 199183772851459,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 2.9,
+      "endTs": 1796533200,
+      "seedBps": 5400,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "5ZR63Y6dZ3ybwJ4KGTLRM1PUcpb55fnqcDJccYabHpcmeH2ke4p28uzJj4CM5oPGPMUaZM4eVudLChvJZwUs7dRV"
+    },
+    {
+      "name": "H100 Dec 5 > $3.00/hr (Ornn)",
+      "pda": "3utVozdE2YvXt7nDhqr2CSgyDoNbveeyU2Ce6Pa8P6EA",
+      "marketId": 100777883329379,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 3,
+      "endTs": 1796533200,
+      "seedBps": 3600,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "4xc7FNFwZmjTLVq9NNJ2fr2AmGVcaqv4E8EN6yuGy1nYtPZeNhxGKBmCyqm1yn2mNreAxtx9T6nYHdWnaCSD4j8"
+    },
+    {
+      "name": "H100 Dec 6 > $2.80/hr (Ornn)",
+      "pda": "5FF7WA4pSqStasTe8vjJ55ELH7yW2cGMk4ucxcvDFGFa",
+      "marketId": 45808190809730,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 2.8,
+      "endTs": 1796619600,
+      "seedBps": 6700,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "2G6ih7MnHqkXLKisG18L8x3ngcrd2j2EV6YMPxSP1aKQrjcVQANvBbLthZ6JcJ7rJjsGWetkQJj8RfB9eW1WpchZ"
+    },
+    {
+      "name": "H100 Dec 6 > $2.90/hr (Ornn)",
+      "pda": "EyMSJMv6dxJ18eyLqrQxFfNVVcUK8U44qeUBwhQXcPQy",
+      "marketId": 56046520614607,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 2.9,
+      "endTs": 1796619600,
+      "seedBps": 5300,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "NMGSwh6j7A8Ut1iSRfWoS8D8US48T1Qfg6kPJLppzMpEpeBvAESK8Ye8uQiLxrsUe58T7E5Rr2H919nbuKDyFde"
+    },
+    {
+      "name": "H100 Dec 6 > $3.00/hr (Ornn)",
+      "pda": "5QNSHvCq2fzbHdadoQsCHZkZLbGHZAYs2sYoJbLpE7TT",
+      "marketId": 275709551757001,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 3,
+      "endTs": 1796619600,
+      "seedBps": 3900,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "49oVi31W8qHirUGGR4d4FTR5hGN5wxqtqog3g4h9uN84nKSjoZ5A3QQscFwjKBGDMRg1Q622szNZH7VJLB9gumBB"
+    },
+    {
+      "name": "H100 Dec 7 > $2.80/hr (Ornn)",
+      "pda": "Ht28u7dPqU6kEXAjikFuzFTbgwV5QxW4X83n5yUJECmx",
+      "marketId": 166155352814257,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 2.8,
+      "endTs": 1796706000,
+      "seedBps": 6500,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "2NT7AR1jUqVcskgpMGuLVzJvKTmSMMytMdLbeNWddH4gCmv7dDARDhzaTHJbzyKMHwQztsyCTpSwHGb5nWHvwUjz"
+    },
+    {
+      "name": "H100 Dec 7 > $2.90/hr (Ornn)",
+      "pda": "BL5DeBzG9mPgzbCUxfbKfY8gbP6oCBUKLYQ63GWXESJQ",
+      "marketId": 23579833138395,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 2.9,
+      "endTs": 1796706000,
+      "seedBps": 5200,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "3QuPj6s8wVxShByswfF4ycBawtf3ohuv6pek8tHQW6QTSSnUr5EtNmNm5eqCfkrJdQXGC2ounnzy2doiVmiYH2f"
+    },
+    {
+      "name": "H100 Dec 7 > $3.00/hr (Ornn)",
+      "pda": "DCdzXVh9ur7FMi5PCHfYhnYen95vEJQyE8Raxu1rMUwz",
+      "marketId": 221138304208832,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 3,
+      "endTs": 1796706000,
+      "seedBps": 4000,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "63rPdBrWgfKi23EongS9VDcZXxZQfVuG7awEBphyoAbsNsuq1aGuitEAYAaCqsU4nn4iyGo6eyUnZ56hRsi75Mco"
+    },
+    {
+      "name": "B200 Dec 5 > $8.50/hr (Ornn)",
+      "pda": "9gFoRt4UhnUWJ2sVb1jUc3B9SJzk3xicempX2YZS7BXa",
+      "marketId": 267500589282032,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 8.5,
+      "endTs": 1796533200,
+      "seedBps": 8600,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "2KUvGjmQa3cU3vG5nSH7YfXYNH24amSRj6V2iiKJLBH2YLRiRUdkor8sSvJ21LNukSgcTKTDNWVbQLK5EZZuWxqh"
+    },
+    {
+      "name": "B200 Dec 5 > $8.75/hr (Ornn)",
+      "pda": "2h7qZJbY558Xrq5rpzmeeZsMhiWnRa1WvChcWnHpBrgp",
+      "marketId": 237631381247247,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 8.75,
+      "endTs": 1796533200,
+      "seedBps": 5300,
+      "seedSource": "model",
+      "deposit": 40,
+      "createSig": "58VJdkon28CA9EDZaHDeK88SZAa3cJNa9ueBNYocBUCofJyMvWKXmWJNxWnx7tXvG2wPnfBMetCTNtn9svUVm9U8"
+    }
+  ],
+  "groups": [
+    {
+      "name": "H100 Dec 2026 avg $/hr bucket",
+      "pda": "3kP4ox43JFH9fqpFYNpiJpYVJptjWFozH7HvYPVQ2Jzk",
+      "groupId": 156640991515719,
+      "gpu": "H100",
+      "ym": "2026-12",
+      "endTs": 1798779600,
+      "dates": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-26",
+        "2026-12-27",
+        "2026-12-28",
+        "2026-12-29",
+        "2026-12-30",
+        "2026-12-31"
+      ],
+      "deposit": 40,
+      "legs": [],
+      "createSig": "5fef4KTWN8bzSNbgFuZZzfYinjRJvRMtFGKzhPaiQuUGckvvhZgy758KQmfFLqSTtfotnCBETypaR9Hz3Niw9vTp"
+    }
+  ]
+}
