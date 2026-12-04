@@ -71,7 +71,7 @@ async function tick(opts = {}) {
   const kp = o.kp || c.operatorKeypair();
   const client = o.client || c.clientFor(kp, conn);
   const log = o.log || ((...a) => console.log(new Date().toISOString(), ...a));
-  const out = { sent: 0, resolved: [], created: [], skipped: [] };
+  const out = { sent: 0, resolved: [], created: [], skipped: [], planned: [] };
 
   const raw = {}, merged = {}, snap = {};
   for (const g of o.gpus) {
@@ -97,6 +97,7 @@ async function tick(opts = {}) {
     if (!res.ready) { out.skipped.push({ pda: m.pda, why: res.reason }); continue; }
     const sha = snap[m.gpu].sha;
     const memo = S.memoText(rule, res, sha);
+    if (o.dryRun) { out.planned.push({ pda: m.pda, name: m.name, outcome: res.outcome, value: res.value, memo }); continue; }
     const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: CU.DEFAULT }), c.memoIx(memo, kp.publicKey),
       await client.ix.resolveMarket({ signer: kp.publicKey, market: new c.PublicKey(m.pda), side: res.outcome })];
     const sig = await client.sendIxs(ixs);
