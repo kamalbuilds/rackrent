@@ -5,7 +5,7 @@ import type { SwapDirection } from '@pm-amm/sdk';
 import { USDC_MINT, solscanTx } from '@/lib/constants';
 import { getClient, getHoldings, type Holdings } from '@/lib/chain-client';
 import { claimIxs, estimateBuy, simulateBuy, swapIxs } from '@/lib/trade';
-import { sendTx, UserCancelled } from '@/lib/tx';
+import { sendTx, getSponsor, UserCancelled } from '@/lib/tx';
 import { useRackWallet } from '@/lib/wallet';
 import { useToast } from '@/lib/toast';
 import { useLive, useNow } from '@/lib/live';
@@ -71,7 +71,8 @@ export function TradePanel({ m }: { m: TradeTarget }) {
       const direction: SwapDirection = side === 'yes' ? 'usdcToYes' : 'usdcToNo';
       const market = new PublicKey(m.pda);
       const c = getClient();
-      const r = await simulateBuy({ user, payer: new PublicKey(m.authority), market, authority: new PublicKey(m.authority), direction, amountIn: raw }, side === 'yes' ? c.yesMint(market) : c.noMint(market));
+      const simPayer = (await getSponsor()) ?? new PublicKey(m.authority); // rent for first-time token accounts inside the simulation
+      const r = await simulateBuy({ user, payer: simPayer, market, authority: new PublicKey(m.authority), direction, amountIn: raw }, side === 'yes' ? c.yesMint(market) : c.noMint(market));
       if (live) setSim({ key: simKey, out: 'out' in r ? r.out : null, error: 'error' in r ? r.error : undefined });
     }, 450);
     return () => { live = false; clearTimeout(t); };
@@ -117,7 +118,7 @@ export function TradePanel({ m }: { m: TradeTarget }) {
     const c = getClient();
     const outMint = side === 'yes' ? c.yesMint(market) : c.noMint(market);
     for (let attempt = 0; attempt < 3; attempt++) {
-      const fresh = await simulateBuy({ user, payer: authority, market, authority, direction, amountIn: raw }, outMint);
+      const fresh = await simulateBuy({ user, payer: (await getSponsor()) ?? authority, market, authority, direction, amountIn: raw }, outMint);
       const q = 'out' in fresh ? fresh.out : simOut;
       const minOut = Math.floor(q * 0.99);
       const r = await run('buy', (payer) => swapIxs({ user, payer, market, authority, direction, amountIn: raw, minOut }), `Bought ${side.toUpperCase()}: ${num(q / 1e6, 2)} tokens for ${usd(amount)}`);

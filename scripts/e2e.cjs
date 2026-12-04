@@ -38,7 +38,7 @@ function loadOrMake(name) {
   for (const kp of [opKp, trKp]) {
     if ((await c.usdcBalance(conn, kp.publicKey)) < 200) { const r = await c.faucet(conn, kp.publicKey); note('faucet ' + kp.publicKey.toBase58().slice(0, 6), r.signature); }
   }
-  const needSol = [[opKp, 0.04], [trKp, 0.01]];
+  const needSol = process.env.E2E_ONLY_STALE === '1' ? [[trKp, 0.01]] : [[opKp, 0.04], [trKp, 0.01]]; // the stale-market case needs no operator wallet
   for (const [kp, want] of needSol) {
     const have = (await conn.getBalance(kp.publicKey)) / 1e9;
     if (have < want) note('sol -> ' + kp.publicKey.toBase58().slice(0, 6), await c.transferSol(conn, funder, kp.publicKey, want - have));
