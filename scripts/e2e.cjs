@@ -63,7 +63,8 @@ function loadOrMake(name) {
     const formula = Math.floor(estimateSwapOutput(st.x, st.y, st.lEff, amount * 0.98, 'yes').output);
     const bad = await c.simulateSwap(trClient, pda, 'usdcToYes', amount, Math.floor(formula * 0.99));
     console.log('   ', pick.lm.name, 'stale', pickAge, 's; SDK formula', formula, 'tokens');
-    ok(bad.err && /0x1777/.test(bad.err), 'minOut = 0.99 x SDK formula reverts with SlippageExceeded (0x1777)');
+    console.log('    formula-minOut simulation:', bad.err ? bad.err.slice(0, 200) : 'no error, would pay ' + bad.out);
+    ok(bad.err && /6007|0x1777|SlippageExceeded/.test(bad.err), 'minOut = 0.99 x SDK formula reverts with SlippageExceeded (6007)');
     const quote = await c.quoteSwap(trClient, pda, 'usdcToYes', amount);
     const yesM = trClient.yesMint(pda);
     const b0 = await c.tokenBalanceRaw(conn, yesM, trKp.publicKey);

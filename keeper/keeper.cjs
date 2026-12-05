@@ -100,7 +100,7 @@ async function tick(opts = {}) {
     if (o.dryRun) { out.planned.push({ pda: m.pda, name: m.name, outcome: res.outcome, value: res.value, memo }); continue; }
     const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: CU.DEFAULT }), c.memoIx(memo, kp.publicKey),
       await client.ix.resolveMarket({ signer: kp.publicKey, market: new c.PublicKey(m.pda), side: res.outcome })];
-    const sig = await client.sendIxs(ixs);
+    const sig = await c.sendIxsRetry(client, ixs);
     out.sent++;
     const after = await client.fetchMarket(new c.PublicKey(m.pda));
     const want = res.outcome === 'yes' ? 1 : 2;
