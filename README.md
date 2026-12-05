@@ -52,6 +52,7 @@ The devnet proof (`pnpm e2e`) creates markets from the live Ornn value, buys YES
 
 - YES case (strike below the print): resolve tx `5tn8SSfLvuu9BNuDfcZy4Fov9WHzTSYCr4q2Ux71nmHAs6jM9PH7XpF2YezBVHDD9HSfHJizzkh2ApnmDhCkqjqq`, claim tx `4pRfD3MQGH7ron3qQtkCawY15pQSCahavLzvQGge4wrFWS79Arwc8MQuGmgX8QXwbaiS5hdiHYKsZq5dfJAsw46H` paid 6.228560 mUSDC for 6.228560 YES tokens.
 - NO case (strike equal to the print, strictly-above rule): resolve tx `3sLqsjvsGqK1tygHa25J75UDfoXWszHWPPoUg15Fr4ECuPDCiMCqop7iv3C9F7f6rrjsSaweTmAAh9XzV5nidBnQ`, claim tx `PdpMnV69kVNQpAWpMVNdxtTDkQkv8QDAneNeiLjcZhspb8eEK8SPbd9H1FZ3LZWW2QknwHFUqX3MpxUwTrpGp9o` paid 0.
+- Quotes come from a simulated swap, so they match what the program pays on markets untouched for hours: on a market idle for 3.8 hours the SDK formula quoted 4,331,828 tokens while the program paid 2,764,208. `E2E_ONLY_STALE=1 pnpm e2e` asserts the formula-based slippage bound reverts on chain and the simulated quote lands within 0.1%.
 - Each swap moves the pool price and credits the market creator exactly half of the 2% fee. `BREAK_SETTLE=1 pnpm e2e` inverts the settlement function and the run exits red before any resolve transaction is sent.
 
 Open the Solscan links with `?cluster=devnet`.
