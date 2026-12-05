@@ -25,7 +25,7 @@ export interface MarketStat {
   trades: number; outsideTrades: number; outsideWallets: number; volume: number; outsideVolume: number; fees: number; last: number;
 }
 export interface Stats {
-  at: number; computing: boolean; done: number; total: number; errors: string[];
+  at: number; computing: boolean; done: number; total: number; errors: string[]; snapshot?: boolean;
   teamWallets: number; teamHash: string; markets: MarketStat[];
   totals: { trades: number; outsideTrades: number; wallets: number; outsideWallets: number; volume: number; outsideVolume: number; fees: number; marketsTraded: number; last: number };
   recent: (Swap & { team: boolean })[];
@@ -176,7 +176,19 @@ async function refresh(c: Cache) {
 }
 
 // Stale-while-revalidate: callers get the last result at once, a refresh older than 60 s runs in the background (sequential, small batches).
+// Hosted deployments (and STATS_SOURCE=snapshot) serve stats-snapshot.json: the swap index the keeper machine built from chain,
+// published with the deploy. Serverless instances cannot run the multi-minute chain indexing between requests.
+function snapshotStats(): Stats | null {
+  if (!process.env.VERCEL && process.env.STATS_SOURCE !== 'snapshot') return null;
+  let j: { at: number; total: number; swaps: Record<string, Swap[]> };
+  try { j = JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), 'stats-snapshot.json'), 'utf8')); } catch { return null; }
+  const c = { swaps: new Map(Object.entries(j.swaps)) };
+  return { ...aggregate(c, readRegistry(), j.total, j.total, [], false), at: j.at, snapshot: true };
+}
+
 export async function getStats(waitMs = 25_000): Promise<Stats> {
+  const snap = snapshotStats();
+  if (snap) return snap;
   const c = cache();
   // classification depends on team-wallets.json: a changed file is re-aggregated from the indexed swaps at once, no RPC needed
   if (c.stats && !c.stats.computing && c.stats.teamHash !== teamHash()) c.stats = aggregate(c, readRegistry(), c.stats.done, c.stats.total, c.stats.errors, false);

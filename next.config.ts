@@ -9,7 +9,7 @@ const config: NextConfig = {
   },
   poweredByHeader: false,
   // The registry, settlements, team list and raw Ornn snapshots are read from disk at request time.
-  outputFileTracingIncludes: { '/**': ['./markets.json', './settled.json', './team-wallets.json', './snapshots/**/*'] },
+  outputFileTracingIncludes: { '/**': ['./markets.json', './settled.json', './team-wallets.json', './stats-snapshot.json', './snapshots/**/*'] },
 };
 
 export default config;
