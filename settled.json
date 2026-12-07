@@ -1,0 +1,220 @@
+{
+  "entries": [
+    {
+      "pda": "A6tEM18t9M1YAdhA5xvqkedC9GKnGrTkzvvuk9CN1HZc",
+      "name": "H100 Dec 5 > $2.80/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 2.8,
+      "value": 2.84,
+      "used": [
+        {
+          "date": "2026-12-05",
+          "value": 2.84,
+          "fallback": false
+        }
+      ],
+      "outcome": "yes",
+      "sig": "3e3tcptgjAXqk2dB1PF3eJw8V8GxUr1KkG5T9TdRG16fhLTDEsG6j9n3rsF56vsK5iqQDhMg72eGK3LoghLZicFn",
+      "memo": "rackrent v1 H100 2026-12-05 v=2.84 k=2.80 YES sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796533200,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "7yyNr4Mjaj92RibBS7NGmDr5rSzcDv1BQis1wYkotrQt",
+      "name": "H100 Dec 5 > $2.90/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 2.9,
+      "value": 2.84,
+      "used": [
+        {
+          "date": "2026-12-05",
+          "value": 2.84,
+          "fallback": false
+        }
+      ],
+      "outcome": "no",
+      "sig": "ZmkwxYhk5wnbc2yLDSeEjfYKs5V3B8ZHodUF4R1vQhTpWyNX5nFp2XtfknvN8dC5WPnLJEz1KSnxcXsVSz78MDd",
+      "memo": "rackrent v1 H100 2026-12-05 v=2.84 k=2.90 NO sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796533200,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "3utVozdE2YvXt7nDhqr2CSgyDoNbveeyU2Ce6Pa8P6EA",
+      "name": "H100 Dec 5 > $3.00/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 3,
+      "value": 2.84,
+      "used": [
+        {
+          "date": "2026-12-05",
+          "value": 2.84,
+          "fallback": false
+        }
+      ],
+      "outcome": "no",
+      "sig": "SpYjS8E7ShSmHMS2ybQgmTqTNBM1yCCD9GLb4Ctbhdx6xn71yFMpctY1KPLYuLJe2Q58ATihnrDSWrMkbB2wTRu",
+      "memo": "rackrent v1 H100 2026-12-05 v=2.84 k=3.00 NO sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796533200,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "5FF7WA4pSqStasTe8vjJ55ELH7yW2cGMk4ucxcvDFGFa",
+      "name": "H100 Dec 6 > $2.80/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 2.8,
+      "value": 2.85,
+      "used": [
+        {
+          "date": "2026-12-06",
+          "value": 2.85,
+          "fallback": false
+        }
+      ],
+      "outcome": "yes",
+      "sig": "4GpBsmh67f18zNZQQenFtHHM8nioSJFpue8fzcBqt65xUKXu9DHFud37rbmc1cGPpP8zKQtEFCsj5mXTwHQ3JFq4",
+      "memo": "rackrent v1 H100 2026-12-06 v=2.85 k=2.80 YES sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796619600,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "EyMSJMv6dxJ18eyLqrQxFfNVVcUK8U44qeUBwhQXcPQy",
+      "name": "H100 Dec 6 > $2.90/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 2.9,
+      "value": 2.85,
+      "used": [
+        {
+          "date": "2026-12-06",
+          "value": 2.85,
+          "fallback": false
+        }
+      ],
+      "outcome": "no",
+      "sig": "3327N1AkpfBVXmb7SrL298Pmi356Umi2J51sVgDT29AmjVMheNw3VtSmTCJq3voQc6MsDd3XqJusVjM2je6EytqE",
+      "memo": "rackrent v1 H100 2026-12-06 v=2.85 k=2.90 NO sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796619600,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "5QNSHvCq2fzbHdadoQsCHZkZLbGHZAYs2sYoJbLpE7TT",
+      "name": "H100 Dec 6 > $3.00/hr (Ornn)",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-06"
+      ],
+      "strike": 3,
+      "value": 2.85,
+      "used": [
+        {
+          "date": "2026-12-06",
+          "value": 2.85,
+          "fallback": false
+        }
+      ],
+      "outcome": "no",
+      "sig": "2KzRC8MVpwcMa1wrWk6heS5QvYPNvnXjrESH6suq4GcrAcXyrPPHBFVYBKPK7gshVo4RAMDHoMNeP7cu4ixHdX1B",
+      "memo": "rackrent v1 H100 2026-12-06 v=2.85 k=3.00 NO sha256=3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "sha256": "3d096db7963367080155252b024e0f64a5dd352d52bc3416f71f4ea54187c4e3",
+      "snapshot": "snapshots/H100/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796619600,
+      "source": "https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history",
+      "sourcePage": "https://data.ornn.com/markets/h100-sxm"
+    },
+    {
+      "pda": "9gFoRt4UhnUWJ2sVb1jUc3B9SJzk3xicempX2YZS7BXa",
+      "name": "B200 Dec 5 > $8.50/hr (Ornn)",
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 8.5,
+      "value": 8.63,
+      "used": [
+        {
+          "date": "2026-12-05",
+          "value": 8.63,
+          "fallback": false
+        }
+      ],
+      "outcome": "yes",
+      "sig": "3yuzKFNp9XsaUuJh1Lg3phmFGGY5c5TMc9jLEtPzgySfMkbykWD48d5rAdyo7DEqTv9UYQFwcAx5F44yKx12tm5j",
+      "memo": "rackrent v1 B200 2026-12-05 v=8.63 k=8.50 YES sha256=8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59",
+      "sha256": "8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59",
+      "snapshot": "snapshots/B200/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796533200,
+      "source": "https://data.ornn.com/api/public-index/gpu/B200/index-history",
+      "sourcePage": "https://data.ornn.com/markets/b200"
+    },
+    {
+      "pda": "2h7qZJbY558Xrq5rpzmeeZsMhiWnRa1WvChcWnHpBrgp",
+      "name": "B200 Dec 5 > $8.75/hr (Ornn)",
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-05"
+      ],
+      "strike": 8.75,
+      "value": 8.63,
+      "used": [
+        {
+          "date": "2026-12-05",
+          "value": 8.63,
+          "fallback": false
+        }
+      ],
+      "outcome": "no",
+      "sig": "3Xd7rDRU8kSTEFmzVNoGGMHdsyaAXhqntqesxpbPUrKWeJrJyeCS7TBftNNegX5MVZEExZsJhjxHWQNsKdApf68z",
+      "memo": "rackrent v1 B200 2026-12-05 v=8.63 k=8.75 NO sha256=8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59",
+      "sha256": "8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59",
+      "snapshot": "snapshots/B200/2026-12-07T17-06-05-000Z.json",
+      "fetchedAt": "2026-12-07T17:06:05.000Z",
+      "endTs": 1796533200,
+      "source": "https://data.ornn.com/api/public-index/gpu/B200/index-history",
+      "sourcePage": "https://data.ornn.com/markets/b200"
+    }
+  ]
+}

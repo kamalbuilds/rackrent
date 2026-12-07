@@ -221,6 +221,438 @@
       "seedSource": "polymarket h100-average-rental-price-in-december-2026-above-3pt00",
       "deposit": 100,
       "createSig": "2HiHwvwrHemoFrtdyCuCQJnsXKJnfQWfaiGGQXjDsPb1Jxi2qZXs7eNtF1ft71YrGSYTkjCVw9y3UHcMn9Y4s9qZ"
+    },
+    {
+      "name": "H100 Dec 8 > $2.80/hr (Ornn)",
+      "pda": "6vFnP6jM7VycGYFLx3LeqGtFeXZ3x8HHRyfkHwoHjdQ5",
+      "marketId": 226346274818222,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 2.8,
+      "endTs": 1796792400,
+      "seedBps": 5900,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3TtFfu8QBBRKYQikEUoQyYtx4xkCKYpN49aMZFwKLu1vRaTtBYb2a9TX8dt1KdXLgaLjLWJz4wWcSbacAvYMT2Bq"
+    },
+    {
+      "name": "H100 Dec 8 > $2.90/hr (Ornn)",
+      "pda": "DjRLr4TXwug24ikX2q56afEY7my8gx585DD83zzahTTX",
+      "marketId": 50912960806163,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 2.9,
+      "endTs": 1796792400,
+      "seedBps": 4100,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "2MJf2XwZjjxBEPB3ehNdm1VQaqjjdQyyPzh1gw2wDKiWhKpxUxLCnMxgJzkES1Qh3EmYDRNghbreGtohFL5MSazL"
+    },
+    {
+      "name": "H100 Dec 8 > $3.00/hr (Ornn)",
+      "pda": "C7uSvxCPVgTVcSU7tGYWSDYNofPFgTZSsfYLjL9EbH49",
+      "marketId": 259317971400144,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 3,
+      "endTs": 1796792400,
+      "seedBps": 2500,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "58xxnLgKmWHaY5zDTCtYAZ8Hq19P1JNC5xiYbuodpsGpKSKmFbtF8gzk39bLxinyRoerSzp8S7FmcTSJCt6Z62yB"
+    },
+    {
+      "name": "H100 Dec 9 > $2.80/hr (Ornn)",
+      "pda": "2tanktrjvHDN94Eoeis2JGtCCYZcDtm6MztHppefEY42",
+      "marketId": 156066035273903,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 2.8,
+      "endTs": 1796878800,
+      "seedBps": 5700,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5YnPJxxbRZ6U625rsnohhianoW3Z4fsGKdEx64ctCgY15WaJLQXjfNKoGwsrYDmDRTMgRtuxZUAAGKzSG4HTohZV"
+    },
+    {
+      "name": "H100 Dec 9 > $2.90/hr (Ornn)",
+      "pda": "3psn2PWdvP2yojikzjgXMqbFZa2vqTSUM14sVDkU2Lko",
+      "marketId": 248447806290395,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 2.9,
+      "endTs": 1796878800,
+      "seedBps": 4300,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "ru3DXfCYDechza4YTTE94fMF8LWefCWSzM6rzPybFuxWVN8tSHUnVnzyMGaoZVREvfo3F9RdxAdUZXSVEft1usq"
+    },
+    {
+      "name": "H100 Dec 9 > $3.00/hr (Ornn)",
+      "pda": "6PQKbiU1YrYQNaHzvsnTXtY4jrxM3T8DTv5edTKnog6X",
+      "marketId": 7961811215405,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 3,
+      "endTs": 1796878800,
+      "seedBps": 2900,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "tvnmTHZkF4E9VW71vQrftXW2jojyK1w4UpTzc3cW1BEpMbGeFWW3zzEBDn7ubd3nSWopxjLbpxiDjsAtNCSTxcX"
+    },
+    {
+      "name": "H100 Dec 10 > $2.80/hr (Ornn)",
+      "pda": "DZCYFGxdepJRPa52ggBBQSa1znKZyQp8KHmK99G9RGkP",
+      "marketId": 163108994027632,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 2.8,
+      "endTs": 1796965200,
+      "seedBps": 5600,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5WqFSpKU7FL57AD9LnmXNyW17VRSqjsdKU4N3cZGwBfvbGQihbV3hqRsPJXMWAKMk8ui5ELrtnpJxHBNjCeQnaYA"
+    },
+    {
+      "name": "H100 Dec 10 > $2.90/hr (Ornn)",
+      "pda": "Fyfcoho9Rg3NQPvqNrhrimzH9RVHmfJVV4CMXM9L1pJV",
+      "marketId": 265008785347128,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 2.9,
+      "endTs": 1796965200,
+      "seedBps": 4400,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3MHkhV2FqAVCcC9hMWZsLhZbya5VBa9qL3YFqqqXKuubbx8XXqvQvJ19oQMNdrKDgxsMXajMJkiQwd1DQQocDeWk"
+    },
+    {
+      "name": "H100 Dec 10 > $3.00/hr (Ornn)",
+      "pda": "89BQzT2yCXYHFY3oWQAxGTh3A3sf7JvP8MMsdQX7tM11",
+      "marketId": 250998467164969,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 3,
+      "endTs": 1796965200,
+      "seedBps": 3200,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "AR5dB1jfUyGqWozcKbhvebq9gjXosD7a92xgZ6rNdCqnYALd4iVR4udG1Sg8BCLvxbLE2neRuzSmut4xU2S3ddF"
+    },
+    {
+      "name": "H100 Dec 11 > $2.80/hr (Ornn)",
+      "pda": "8jwZ85b7NcZkuettFXv6ZM1TqTmAVGJmqtgwMWY6Wsna",
+      "marketId": 151164961094879,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-11"
+      ],
+      "strike": 2.8,
+      "endTs": 1797051600,
+      "seedBps": 5600,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "45mMY7onNPDMDzpYVA55orraanYK5Roz4N6jauhEBWnXnyaHx6TUQMUgs55nD8JgzzSY6sRFefAGf1yCEF1koKMR"
+    },
+    {
+      "name": "H100 Dec 11 > $2.90/hr (Ornn)",
+      "pda": "SV2xg8AFYQdUsr54AJtAt5ZEBddFCdDdoFoMU7Lv9Fz",
+      "marketId": 148776968374352,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-11"
+      ],
+      "strike": 2.9,
+      "endTs": 1797051600,
+      "seedBps": 4400,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3CkwRj6mDwq3WkCQ2J34wWedVooHmH4RPeV738dKegb1pegdGS9DH4z3NrCmvCqQzWjZp7NHvLEVfb9U6XWSSP6s"
+    },
+    {
+      "name": "H100 Dec 11 > $3.00/hr (Ornn)",
+      "pda": "85DDiG1Aazr3C9RYqTTRmkM2XZMqGfgaHU2WWoDxoC3z",
+      "marketId": 10473149118686,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-11"
+      ],
+      "strike": 3,
+      "endTs": 1797051600,
+      "seedBps": 3400,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "2mKsbEanCEpdete8vxZe4rDvMEv2KAHrAk5L9KtpEH1uyhhYGqeFnok9Adh7GU6zfhE7zfy98NAWx94G8mbgG2Qg"
+    },
+    {
+      "name": "H100 Dec 12 > $2.80/hr (Ornn)",
+      "pda": "DXuwiXN5GEtshhSrXkobCJ6WWsmzVBehJHWveZWTYgM2",
+      "marketId": 260395687122472,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-12"
+      ],
+      "strike": 2.8,
+      "endTs": 1797138000,
+      "seedBps": 5500,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "YaWDCUQgPvdHzqk1jMz4WkJGntmbBxT6oRm8pmUvnvk56Br382FBpDLJKAeCh6chZgU5gnTmVYbjZ2Qx95KAJPT"
+    },
+    {
+      "name": "H100 Dec 12 > $2.90/hr (Ornn)",
+      "pda": "4nr2PxXxDhdayK9YTNgV1KLoLgmBF63yF8LQdgTJ72eA",
+      "marketId": 256288192255667,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-12"
+      ],
+      "strike": 2.9,
+      "endTs": 1797138000,
+      "seedBps": 4500,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "4eTnL4AxFoaBjsjWFrviPQshs3LfRCvm92e19iTxYAoLGzkAmRB41g5wRAwN6VFdRvKybhHMY5f3LJTavb7X2f9P"
+    },
+    {
+      "name": "H100 Dec 12 > $3.00/hr (Ornn)",
+      "pda": "4w2RUncVoHeh3ECAnM5VuvVJH7cL6tmwK4RZ59wki6xQ",
+      "marketId": 157039232223295,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-12"
+      ],
+      "strike": 3,
+      "endTs": 1797138000,
+      "seedBps": 3500,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3yz5zTDcezxFXk8QCWgeLR74jrpvCWWEDfXgrTEen9FEyssNrmo34UQpnNjD3b1zsCTTRYFoe83bSAecoQ2Zz6Y9"
+    },
+    {
+      "name": "B200 Dec 7 > $8.25/hr (Ornn)",
+      "pda": "FtbuBq2StTRz1e6DjepuwUV6nwC6yeNgztHLUugKhEgo",
+      "marketId": 171970954985661,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 8.25,
+      "endTs": 1796706000,
+      "seedBps": 9700,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "44P1e2ffggkqpyd9jTrK72gLLBkbqCLbxKRsPNagJbJx3tGNKLVuKGFgkLrTUquiFXnNkT1141QAT14mXvMYDtnQ"
+    },
+    {
+      "name": "B200 Dec 7 > $8.50/hr (Ornn)",
+      "pda": "F1kuhAKCyk3GgxzHBRdtwfwqYTsMYcRYDoWDdFbXRbHd",
+      "marketId": 229021308756115,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 8.5,
+      "endTs": 1796706000,
+      "seedBps": 7100,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "4ADRqC8hcqU2wBErRkqQB44JjJYGfyigfvu7Wq5EXNSkKYjE2Au6FJfcwAkSrPJz5yQYkeTsUr9ne7xS76hymrLt"
+    },
+    {
+      "name": "B200 Dec 7 > $8.75/hr (Ornn)",
+      "pda": "EUVGMR4T5br7ucMZMp5DL4P9YhHtWKcrhkHYVtfYN4Jx",
+      "marketId": 167922358134063,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 8.75,
+      "endTs": 1796706000,
+      "seedBps": 2000,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5tbd9SabJxPzKi9vzjYrb1PTC1GzT9u5Ct5HmTVHcgTXCuuCwM8kMnMENvPQpkPkR6LmuiEaNxxymYjZYMgkzuUi"
+    },
+    {
+      "name": "B200 Dec 8 > $8.25/hr (Ornn)",
+      "pda": "GHRDyX36hgt3JWbeszxeR1m9LNNpaAgB9Mh4kTVn5fLi",
+      "marketId": 32853715560587,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 8.25,
+      "endTs": 1796792400,
+      "seedBps": 9200,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3b46HzBxxtwXDHvguiiDXXnNmLqe6ZHfNkVpybqKSiRroeEQcfUAyUqEgQAe63faTBp2H3vsKKVmqN8aF1MWA7RG"
+    },
+    {
+      "name": "B200 Dec 8 > $8.50/hr (Ornn)",
+      "pda": "ErNuWto6jCH7zMUKU2YrCZk9pNkNwFRdpRp1sqc9Qt3G",
+      "marketId": 40788446014312,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 8.5,
+      "endTs": 1796792400,
+      "seedBps": 6500,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5ywQceBWumjRJAw9ePNCnQKA4jxq91noLsScPCVLQjn24ZRJCqDTcgo7hg2CExbHzmkyZU8RffpATzg1vHfegja5"
+    },
+    {
+      "name": "B200 Dec 8 > $8.75/hr (Ornn)",
+      "pda": "3HDx62tZohC3RguvwAwzmuAKM1bzsSi5UfyCkM1mR3bK",
+      "marketId": 227286397977887,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-08"
+      ],
+      "strike": 8.75,
+      "endTs": 1796792400,
+      "seedBps": 2800,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5LKyu7r7uRVV1YiqjoqQSCmNTqRgDmBN9FmjmZAYCYkTKvDrH7WXhLJsaKeHVro2StNCG8Wf2U3eptJn2vw4zAdB"
+    },
+    {
+      "name": "B200 Dec 9 > $8.25/hr (Ornn)",
+      "pda": "29VorpSjx6v6Hk3yM3uiNzHBdjvnSuwb1EKCe5Zwhrn9",
+      "marketId": 216927357134587,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 8.25,
+      "endTs": 1796878800,
+      "seedBps": 8700,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5EikXydP6rAKA1R2fdbBvB1PKAUAJjJKYHqEYtRAtWJ5yznwCiR8yw59giQRdq8EC1wgMQ7kTscraksFFhYPCEtv"
+    },
+    {
+      "name": "B200 Dec 9 > $8.50/hr (Ornn)",
+      "pda": "JCrohBdCqWkVHeG7N38heoPSGthkoHLuyFEKET4S6Qfe",
+      "marketId": 94816558668616,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 8.5,
+      "endTs": 1796878800,
+      "seedBps": 6300,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "2sLqky3i9tvXvLLxLj125XgLB1zuqTvv5kqFmDAWoXsiaEUnB2fecn3keufu8Np1nJ7YVykgs1P6V6NaXwwi9qrX"
+    },
+    {
+      "name": "B200 Dec 9 > $8.75/hr (Ornn)",
+      "pda": "E3HepymXZ7Tq4h8wXsYNxtkvVsTnbLw2uLF3MtxxQH9k",
+      "marketId": 181332171598965,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-09"
+      ],
+      "strike": 8.75,
+      "endTs": 1796878800,
+      "seedBps": 3200,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5hLQPUBtFHo8hsAvvyUvoqadikwEqznUzWXBVECS1n77Yv7ptMSJkpcBqpC2UztngPt8zDSzKfGatjtKzATWjNtd"
+    },
+    {
+      "name": "B200 Dec 10 > $8.25/hr (Ornn)",
+      "pda": "ADj34PL8ST9QhT1XDdREXvnfWQWWVvUJ1c9Vcnnx5evz",
+      "marketId": 233550305772263,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 8.25,
+      "endTs": 1796965200,
+      "seedBps": 8300,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5VivD9GLgWqj7Acma5FhM2a3MakJ4QtKBjh9g63AkBnmxUqEHe8QBiZfGJWLSvnNMVv8qY1nUfzKJJa6Lu1jPuF3"
+    },
+    {
+      "name": "B200 Dec 10 > $8.50/hr (Ornn)",
+      "pda": "66v2BA9uQbkPsewSmXFBDQTahiXhBCpzXC7UKvLeW8Ts",
+      "marketId": 82459108262803,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 8.5,
+      "endTs": 1796965200,
+      "seedBps": 6100,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "5xmJcRG573eumnjjSWUYB2Hy46cFBDxYZHpRDFo1RRdv6a4JyACZoqyHPeTJ9rjDdgpKJAWu5SLwnVahJ1CCju5t"
+    },
+    {
+      "name": "B200 Dec 10 > $8.75/hr (Ornn)",
+      "pda": "9BRaeRMfRSHcQ2FawSEbN78UF1AVdrsKfkW11jFuMgE1",
+      "marketId": 175846460993496,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-10"
+      ],
+      "strike": 8.75,
+      "endTs": 1796965200,
+      "seedBps": 3400,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "HgkNBBGUBDLpKhsfPvmR3QQjKdaEd91o86V8D44vcnrAUggkAVPdybwMoG1HjiHDmExxBjPsgBM9G5xF2uwajkW"
     }
   ],
   "groups": [
