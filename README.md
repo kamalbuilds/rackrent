@@ -12,7 +12,7 @@ The home page is the product: Ornn's 90-day rent history runs into a forward cur
 
 Rolling daily boards for H100 (five days ahead) and B200 (three days ahead), three strikes per day, plus the H100 December average ladder, all in `markets.json`. The keeper opens each new board every morning and resolves every market from its Ornn print: /settled lists each resolution with its memo, the sha256 of the Ornn response in which the settled value was first seen, and a verifier command. Three replay markets (an e2e run on the already published Dec 3 value) sit there too.
 
-A first-time wallet is funded by the app itself: one tap creates a burner and the sponsor wallet sends it 50 test mUSDC and a little SOL, so the first trade lands inside a minute with no external faucet.
+A first-time wallet is funded by the app itself: one tap creates a burner and the sponsor wallet sends it 25 test mUSDC and a little SOL, so the first trade lands inside a minute with no external faucet.
 
 ## Who it is for
 

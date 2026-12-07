@@ -12,6 +12,7 @@ const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
 (async () => {
   for (;;) {
     run('node', ['keeper/keeper.cjs', '--boards']);
+    run('node', ['scripts/restock.cjs']);
     if (out('git', ['status', '--porcelain', 'markets.json', 'settled.json', 'snapshots'])) {
       run('git', ['add', 'markets.json', 'settled.json', 'snapshots']);
       run('git', [...ID, 'commit', '-q', '-m', 'keeper: registry, settlements and snapshots']);

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 // A first-time wallet gets test mUSDC and a little SOL from the sponsor wallet, so a stranger trades in under a minute
 // without the shared faucet. Caps: one drip per wallet, DRIP_PER_IP per IP per day, DRIP_PER_DAY per instance per day,
 // and none once the sponsor can no longer cover fees.
-const DRIP_USDC = 50;
+const DRIP_USDC = 25;
 const DRIP_LAMPORTS = 10_000_000;
 const DRIP_PER_IP = 6;
 const DRIP_PER_DAY = 200;

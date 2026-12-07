@@ -166,7 +166,7 @@ async function tick(opts = {}) {
     for (const g of o.gpus) {
       const lastPub = S.latest(raw[g]);
       const dates = Array.from({ length: o.boardDays[g] + 1 }, (_, k) => S.addDays(today, k)).filter((d) => d > lastPub.date);
-      const strikes = S.dailyStrikes(g, lastPub.value);
+      const strikes = S.dailyStrikes(g, lastPub.value).slice(g === 'H100' ? 0 : 1, g === 'H100' ? 3 : 2); // H100 full ladder, B200 centre strike
       for (const spec of K.dailySpecs(g, dates, raw[g], strikes)) {
         if (reg.markets.find((m) => m.name === spec.name)) continue;
         if ((await conn.getBalance(kp.publicKey)) < 0.06e9 || (await c.usdcBalance(conn, kp.publicKey)) < spec.deposit) { log('board creation paused: operator low on SOL or mUSDC'); break; }
