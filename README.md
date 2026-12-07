@@ -66,7 +66,7 @@ Open the Solscan links with `?cluster=devnet`.
 ```
 app/          Next.js: /, /m/[pda], /settled, /stats, api routes (state, ornn, polymarket, sponsor, fund)
 lib/          settle.cjs (pure settle and seed math), catalogue.cjs, chain.cjs (devnet plumbing)
-keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence, open the daily boards (scripts/keeper-loop.sh runs it under launchd)
+keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence, open the daily boards (keeper/loop.cjs runs it under launchd: tick every 10 minutes, commit, push and redeploy when the registry changes)
 scripts/      seed.cjs, e2e.cjs, verify.cjs
 snapshots/    raw Ornn responses and first-seen times
 markets.json  registry written by seed and keeper
