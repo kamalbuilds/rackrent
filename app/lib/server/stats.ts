@@ -5,6 +5,7 @@ import path from 'node:path';
 import bs58 from 'bs58';
 import type { ParsedTransactionWithMeta, PartiallyDecodedInstruction, ParsedInstruction } from '@solana/web3.js';
 import { PublicKey } from '@solana/web3.js';
+import { after } from 'next/server';
 import { PROGRAM_ID, USDC_MINT } from '../constants';
 import { getState, lastState, replayLive, serverConnection } from './chain';
 import { chainSettled } from './chain-settled';
@@ -16,7 +17,7 @@ const SWAP_DISC = Buffer.from([248, 198, 158, 145, 225, 117, 135, 200]);
 const DIRECTIONS = ['UsdcToYes', 'UsdcToNo', 'YesToUsdc', 'NoToUsdc', 'YesToNo', 'NoToYes'] as const;
 // swap accounts: signer, market, collateral_mint, yes_mint, no_mint, vault, user_collateral, user_yes, user_no, dao_usdc, creator_usdc, token_program
 const A = { signer: 0, market: 1, userUsdc: 6, creatorUsdc: 10 };
-const TTL = 60_000;
+const TTL = process.env.VERCEL ? 90_000 : 60_000;
 const PAUSE = 250;
 
 export interface Swap { sig: string; market: string; signer: string; dir: string; usdc: number; fee: number; ts: number }
@@ -31,22 +32,34 @@ export interface Stats {
   recent: (Swap & { team: boolean })[];
 }
 
-type Cache = { swaps: Map<string, Swap[]>; stats: Stats | null; inflight: Promise<void> | null };
+type Cache = { swaps: Map<string, Swap[]>; listed: Map<string, number>; stats: Stats | null; inflight: Promise<void> | null };
 const g = globalThis as unknown as { __rrStats?: Cache };
 const cache = (): Cache => (g.__rrStats ??= load());
 
 const FILE = path.join(os.tmpdir(), 'rackrent-stats-v1.json');
 function load(): Cache {
-  const c: Cache = { swaps: new Map(), stats: null, inflight: null };
+  const c: Cache = { swaps: new Map(), listed: new Map(), stats: null, inflight: null };
+  seedFromSnapshot(c);
   try {
     const j = JSON.parse(fs.readFileSync(FILE, 'utf8')) as { swaps: Record<string, Swap[]> };
     for (const [k, v] of Object.entries(j.swaps)) c.swaps.set(k, v);
+    for (const [k, v] of Object.entries((j as { listed?: Record<string, number> }).listed ?? {})) c.listed.set(k, Math.max(v, c.listed.get(k) ?? 0));
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('stats cache unreadable, rebuilding', (e as Error).message);
   }
   return c;
 }
-const persist = (c: Cache) => fs.writeFileSync(FILE, JSON.stringify({ swaps: Object.fromEntries(c.swaps) }));
+const persist = (c: Cache) => fs.writeFileSync(FILE, JSON.stringify({ swaps: Object.fromEntries(c.swaps), listed: Object.fromEntries(c.listed) }));
+
+// stats-snapshot.json (built from chain by scripts/stats-snapshot.cjs and shipped with the deploy) seeds the swap index, so a
+// hosted instance only reads transactions newer than the snapshot instead of indexing every market from scratch.
+function seedFromSnapshot(c: Cache) {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), 'stats-snapshot.json'), 'utf8')) as { at: number; swaps: Record<string, Swap[]> };
+    for (const [k, v] of Object.entries(j.swaps)) c.swaps.set(k, v);
+    for (const m of readRegistry().markets) c.listed.set(m.pda, j.at);
+  } catch { /* no snapshot shipped: the first refresh indexes everything */ }
+}
 
 export const readTeam = (): string[] => {
   try {
@@ -144,10 +157,15 @@ export function aggregate(c: Pick<Cache, 'swaps'>, reg: ReturnType<typeof readRe
 async function refresh(c: Cache) {
   const reg = readRegistry();
   const pdas = [...reg.markets.map((m) => m.pda), ...reg.groups.flatMap((gr) => gr.legs.map((l) => l.pda))];
+  // A market whose last full listing happened after its close has no unread swaps left.
+  const endOf = new Map<string, number>([...reg.markets.map((m) => [m.pda, m.endTs] as [string, number]), ...reg.groups.flatMap((gr) => gr.legs.map((l) => [l.pda, gr.endTs] as [string, number]))]);
   const errors: string[] = [];
   let done = 0;
   c.stats = aggregate(c, reg, 0, pdas.length, errors, true);
   const readOne = async (pda: string) => {
+    const closedAt = (endOf.get(pda) ?? Infinity) * 1000;
+    if ((c.listed.get(pda) ?? 0) > closedAt + 3_600_000) return;
+    const startedAt = Date.now();
     {
       const sigs = await listSigs(new PublicKey(pda));
       const fresh = sigs.filter((s) => !c.swaps.has(s));
@@ -158,6 +176,7 @@ async function refresh(c: Cache) {
         if (tx) c.swaps.set(sig, swapsFrom(sig, tx));
       }
     }
+    c.listed.set(pda, startedAt);
   };
   // a market that hits the RPC rate limit is retried after a pause; only a market that keeps failing is reported
   let queue = pdas;
@@ -175,26 +194,17 @@ async function refresh(c: Cache) {
   persist(c);
 }
 
-// Stale-while-revalidate: callers get the last result at once, a refresh older than 60 s runs in the background (sequential, small batches).
-// Hosted deployments (and STATS_SOURCE=snapshot) serve stats-snapshot.json: the swap index the keeper machine built from chain,
-// published with the deploy. Serverless instances cannot run the multi-minute chain indexing between requests.
-function snapshotStats(): Stats | null {
-  if (!process.env.VERCEL && process.env.STATS_SOURCE !== 'snapshot') return null;
-  let j: { at: number; total: number; swaps: Record<string, Swap[]> };
-  try { j = JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), 'stats-snapshot.json'), 'utf8')); } catch { return null; }
-  const c = { swaps: new Map(Object.entries(j.swaps)) };
-  return { ...aggregate(c, readRegistry(), j.total, j.total, [], false), at: j.at, snapshot: true };
-}
-
+// Stale-while-revalidate: callers get the last result at once; a refresh older than TTL runs on after() so the serverless
+// instance stays alive until it completes. Only unread transactions are fetched (snapshot-seeded, closed markets skipped).
 export async function getStats(waitMs = 25_000): Promise<Stats> {
-  const snap = snapshotStats();
-  if (snap) return snap;
   const c = cache();
   // classification depends on team-wallets.json: a changed file is re-aggregated from the indexed swaps at once, no RPC needed
   if (c.stats && !c.stats.computing && c.stats.teamHash !== teamHash()) c.stats = aggregate(c, readRegistry(), c.stats.done, c.stats.total, c.stats.errors, false);
   const fresh = c.stats && !c.stats.computing && Date.now() - c.stats.at < TTL;
   if (!fresh && !c.inflight) {
     c.inflight = refresh(c).catch((e) => { console.error('stats refresh failed', e); if (c.stats) c.stats = { ...c.stats, computing: false, errors: [...c.stats.errors, (e as Error).message] }; }).finally(() => { c.inflight = null; });
+    const running = c.inflight;
+    try { after(() => running); } catch { /* not inside a request (local scripts): the promise runs on its own */ }
   }
   // first visit: give the chain read a few seconds, then render whatever is indexed so far (the client keeps polling)
   const until = Date.now() + waitMs;
