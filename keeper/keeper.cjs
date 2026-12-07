@@ -19,6 +19,7 @@ const DEFAULTS = {
   snapshots: path.join(ROOT, 'snapshots'),
   gpus: ['H100', 'B200'],
   boards: false,
+  boardDays: { H100: 5, B200: 3 }, // dailies opened ahead of today (ET), per GPU
 };
 const todayET = (now) => new Date((now - 5 * 3600) * 1000).toISOString().slice(0, 10); // EST, Dec-Feb
 
@@ -55,6 +56,16 @@ function firstPublished(gpu, o, currentMap) {
   const m = new Map(currentMap);
   if (fs.existsSync(logPath)) for (const l of fs.readFileSync(logPath, 'utf8').split('\n').filter(Boolean)) { const r = JSON.parse(l); if (r.gpu === gpu) m.set(r.date, r.value); }
   return m;
+}
+
+// The memo cites the response in which the settled value was first seen, not the resolve-time fetch.
+function firstSeenSha(gpu, o, res, fallbackSha) {
+  const logPath = path.join(o.snapshots, 'first-seen.jsonl');
+  if (!fs.existsSync(logPath)) return fallbackSha;
+  const rows = fs.readFileSync(logPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((r) => r.gpu === gpu);
+  const lastDate = res.used.filter((u) => !u.fallback).map((u) => u.date).sort().pop();
+  const row = rows.find((r) => r.date === lastDate);
+  return row ? row.sha256 : fallbackSha;
 }
 
 const ruleOf = (m) => ({ gpu: m.gpu, kind: m.kind, dates: m.dates, strike: m.strike, endTs: m.endTs });
@@ -95,7 +106,8 @@ async function tick(opts = {}) {
     const rule = ruleOf(m);
     const res = S.settle(rule, merged[m.gpu], now);
     if (!res.ready) { out.skipped.push({ pda: m.pda, why: res.reason }); continue; }
-    const sha = snap[m.gpu].sha;
+    const sha = firstSeenSha(m.gpu, o, res, snap[m.gpu].sha);
+    const snapRel = c.readJson(path.join(o.snapshots, 'index.json'), {})[sha] || snap[m.gpu].rel;
     const memo = S.memoText(rule, res, sha);
     if (o.dryRun) { out.planned.push({ pda: m.pda, name: m.name, outcome: res.outcome, value: res.value, memo }); continue; }
     const ixs = [ComputeBudgetProgram.setComputeUnitLimit({ units: CU.DEFAULT }), c.memoIx(memo, kp.publicKey),
@@ -105,7 +117,7 @@ async function tick(opts = {}) {
     const after = await client.fetchMarket(new c.PublicKey(m.pda));
     const want = res.outcome === 'yes' ? 1 : 2;
     if (!after.resolved || Number(after.winningSide) !== want) { log('ALERT resolve post-condition failed for', m.name, 'resolved=' + after.resolved, 'side=' + after.winningSide); continue; }
-    const entry = { pda: m.pda, name: m.name, gpu: m.gpu, kind: m.kind, dates: m.dates, strike: m.strike, value: res.value, used: res.used, outcome: res.outcome, sig, memo, sha256: sha, snapshot: 'snapshots/' + snap[m.gpu].rel, fetchedAt: new Date(now * 1000).toISOString(), endTs: m.endTs, source: S.ORNN(m.gpu), sourcePage: S.ORNN_PAGE[m.gpu] };
+    const entry = { pda: m.pda, name: m.name, gpu: m.gpu, kind: m.kind, dates: m.dates, strike: m.strike, value: res.value, used: res.used, outcome: res.outcome, sig, memo, sha256: sha, snapshot: 'snapshots/' + snapRel, fetchedAt: new Date(now * 1000).toISOString(), endTs: m.endTs, source: S.ORNN(m.gpu), sourcePage: S.ORNN_PAGE[m.gpu] };
     settled.entries.push(entry); done.add(m.pda);
     c.writeJson(o.settledPath, settled);
     out.resolved.push({ ...entry });
@@ -153,7 +165,7 @@ async function tick(opts = {}) {
     const today = todayET(now);
     for (const g of o.gpus) {
       const lastPub = S.latest(raw[g]);
-      const dates = [0, 1, 2].map((k) => S.addDays(today, k)).filter((d) => d > lastPub.date);
+      const dates = Array.from({ length: o.boardDays[g] + 1 }, (_, k) => S.addDays(today, k)).filter((d) => d > lastPub.date);
       const strikes = S.dailyStrikes(g, lastPub.value);
       for (const spec of K.dailySpecs(g, dates, raw[g], strikes)) {
         if (reg.markets.find((m) => m.name === spec.name)) continue;
