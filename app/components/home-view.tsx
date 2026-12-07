@@ -53,7 +53,8 @@ export function HomeView({ ornn }: { ornn: Record<Gpu, OrnnResponse | null> }) {
         <div style={{ maxWidth: 640 }}>
           <div className="label">Ornn OCPI &middot; {NAME[gpu]} &middot; $ per GPU-hour</div>
           <h1 className="h-serif" style={{ fontSize: 'clamp(44px, 6.6vw, 80px)', margin: '10px 0 0' }}>Where {gpu} rent goes <em>next</em>.</h1>
-          <p className="muted" style={{ margin: '12px 0 0', maxWidth: 540, fontSize: 16 }}>Every dot is a live market. Buy YES above a strike or NO below it and the curve moves. Tap a dot to trade it.</p>
+          <p style={{ margin: '12px 0 0', maxWidth: 560, fontSize: 18, lineHeight: 1.4 }}>Polymarket&apos;s compute ladders settle monthly; Rackrent settles tomorrow&apos;s Ornn print, on Solana, with a hash of the source in every settlement.</p>
+          <p className="muted" style={{ margin: '10px 0 0', maxWidth: 540, fontSize: 15 }}>Every dot is a live market. Buy YES above a strike or NO below it and the curve moves. Tap a dot to trade it.</p>
         </div>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
           <div className="seg" role="group" aria-label="GPU">

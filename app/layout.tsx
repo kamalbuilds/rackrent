@@ -12,7 +12,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jbmono', dis
 
 export const metadata: Metadata = {
   title: { default: 'Rackrent: the H100 and B200 rent curve', template: '%s | Rackrent' },
-  description: 'Bet on what a GPU-hour rents for. Daily, weekly and monthly strike markets on Solana, settled from the Ornn compute price index.',
+  description: "Polymarket's compute ladders settle monthly; Rackrent settles tomorrow's Ornn print, on Solana, with a hash of the source in every settlement.",
 };
 export const viewport: Viewport = { themeColor: '#17150f', width: 'device-width', initialScale: 1 };
 export const dynamic = 'force-dynamic';

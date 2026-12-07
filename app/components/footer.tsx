@@ -6,7 +6,7 @@ export function Footer() {
       <div className="wrap" style={{ padding: '32px 20px', display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
         <div>
           <div className="wordmark" style={{ color: 'var(--color-paper)' }}>Rackrent</div>
-          <p style={{ margin: '10px 0 0', maxWidth: 320, fontSize: 13 }}>What a GPU-hour rents for, priced by traders. Strike markets on Solana, settled from the Ornn compute index.</p>
+          <p style={{ margin: '10px 0 0', maxWidth: 320, fontSize: 13 }}>What a GPU-hour rents for. Daily strike markets on Solana, settled from the Ornn compute index with the sha256 of the source in every settlement.</p>
         </div>
         <div className="num" style={{ fontSize: 12, lineHeight: 1.9 }}>
           <div className="label" style={{ color: '#9a9482' }}>On chain, devnet</div>
