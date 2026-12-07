@@ -70,5 +70,4 @@ keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence, ope
 scripts/      seed.cjs, e2e.cjs, verify.cjs
 snapshots/    raw Ornn responses and first-seen times
 markets.json  registry written by seed and keeper
-gtm/          users, demand and edge research
 ```

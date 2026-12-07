@@ -11,3 +11,5 @@ next-env.d.ts
 snapshots/**/tmp-*
 .vercel
 .vercel
+gtm/
+SPEC.md

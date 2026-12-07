@@ -63,7 +63,7 @@ export function TradePanel({ m }: { m: TradeTarget }) {
     [raw, side, m.reserveYes, m.reserveNo, m.lastAccrualTs, closed, m.resolved, Math.floor(nowSecs / 10)]);
 
   // Exact on-chain quote: simulate the swap, read the output token account.
-  const simKey = `${m.pda}:${side}:${raw}:${userKey}:${m.reserveYes}:${m.reserveNo}`;
+  const simKey = `${m.pda}:${side}:${raw}:${userKey}:${m.reserveYes}:${m.reserveNo}:${(w.balances?.usdc ?? 0) > 0 ? 'funded' : 'empty'}`; // re-quote once the drip lands
   useEffect(() => {
     if (!user || raw <= 0 || closed || m.resolved || !m.authority) { setSim(null); return; }
     let live = true;
