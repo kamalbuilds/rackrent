@@ -35,6 +35,10 @@ export const useRackWallet = () => {
 
 async function askFaucet(owner: PublicKey): Promise<{ ok: true } | { ok: false; reason: string }> {
   try {
+    const own = await fetch('/api/fund', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wallet: owner.toBase58() }) });
+    if (own.ok) return { ok: true };
+  } catch { /* the shared faucet below is the fallback */ }
+  try {
     const res = await fetch(FAUCET_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wallet: owner.toBase58(), role: 'player' }) });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, reason: body.error ?? `faucet answered ${res.status}` };

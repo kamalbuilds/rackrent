@@ -42,9 +42,9 @@ export function WalletButton() {
               <div className="kv"><span>mUSDC</span><span>{w.balances ? num(w.balances.usdc, 2) : '...'}</span></div>
               <div className="kv"><span>SOL (fees are sponsored)</span><span>{w.balances ? num(w.balances.sol, 4) : '...'}</span></div>
             </div>
-            {w.fund.s === 'funding' && <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>Requesting 1,000 mUSDC from the faucet...</p>}
+            {w.fund.s === 'funding' && <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>Requesting 50 test mUSDC...</p>}
             {w.fund.s === 'error' && <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--color-no)' }}>Faucet: {w.fund.reason}</p>}
-            <button className="btn btn-primary btn-sm btn-block" style={{ marginTop: 12 }} disabled={w.fund.s === 'funding'} onClick={() => void w.claimFaucet()}>Get 1,000 mUSDC</button>
+            <button className="btn btn-primary btn-sm btn-block" style={{ marginTop: 12 }} disabled={w.fund.s === 'funding'} onClick={() => void w.claimFaucet()}>Get 50 test mUSDC</button>
           </div>
           <div className="panel-b" style={{ borderBottom: '1px solid var(--color-rule)' }}>
             <div className="label" style={{ marginBottom: 8 }}>Use another wallet</div>
