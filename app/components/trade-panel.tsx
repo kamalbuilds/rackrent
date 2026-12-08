@@ -17,6 +17,10 @@ export interface TradeTarget extends Live { pda: string; name: string; endTs: nu
 
 const PRESETS = [5, 25];
 
+// Hedge sizing on the monthly average: one share pays 1 mUSDC, so hours x this many dollars of shares offsets a rent move of this size per GPU-hour.
+const COVER_PER_HOUR = 0.05;
+const MONTH_RE = /^H100 (\w{3}) \d{4} avg > \$([\d.]+)\/hr$/;
+
 const SLIPPAGE_RE = /Slippage|0x1777|6007/i;
 function friendly(e: unknown): string {
   const m = (e as Error)?.message ?? String(e);
@@ -38,6 +42,8 @@ export function TradePanel({ m }: { m: TradeTarget }) {
   const [hold, setHold] = useState<Holdings | null>(null);
   const [sim, setSim] = useState<{ key: string; out: number | null; error?: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [hours, setHours] = useState('');
+  const [role, setRole] = useState<'pay' | 'earn'>('pay');
 
   const closed = nowSecs >= m.endTs;
   const user = w.signer?.publicKey ?? null;
@@ -87,6 +93,23 @@ export function TradePanel({ m }: { m: TradeTarget }) {
   const after = est?.priceAfter ?? price;
   const sideAfter = side === 'yes' ? after : 1 - after;
   const sideBefore = side === 'yes' ? price : 1 - price;
+
+  const month = MONTH_RE.exec(m.name);
+  const shares = month && !closed && !m.resolved ? (Number(hours) || 0) * COVER_PER_HOUR : 0;
+  // Start from shares x price, then rescale the amount until the quote returns the hedge's share count.
+  useEffect(() => {
+    if (!shares) return;
+    const s = role === 'pay' ? 'yes' : 'no';
+    setSide(s);
+    setPreset('custom');
+    setCustom((shares * (s === 'yes' ? price : 1 - price)).toFixed(2));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shares, role]);
+  useEffect(() => {
+    if (!shares || simOut === undefined || tokens <= 0 || Math.abs(tokens - shares) <= Math.max(shares * 0.005, 0.05)) return;
+    setCustom(((amount * shares) / tokens).toFixed(2));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [simOut]);
 
   const usdc = w.balances?.usdc ?? 0;
   const winTokens = m.resolved ? (m.winningSide === 1 ? hold?.yes : m.winningSide === 2 ? hold?.no : 0) ?? 0 : 0;
@@ -151,11 +174,30 @@ export function TradePanel({ m }: { m: TradeTarget }) {
 
       {tab === 'trade' ? (
         <div className="panel-b" style={{ display: 'grid', gap: 14 }}>
+          {month && !closed && !m.resolved && (
+            <div className="inset" style={{ padding: '10px 14px', display: 'grid', gap: 8 }}>
+              <div className="label">Size a {month[1]} rent hedge</div>
+              <div className="field">
+                <input inputMode="numeric" placeholder="720" value={hours} aria-label="GPU-hours this month" onChange={(e) => setHours(e.target.value.replace(/[^0-9]/g, ''))} />
+                <span>GPU-hours this month</span>
+              </div>
+              <div className="seg" role="group" aria-label="Your side of the rent" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                <button aria-pressed={role === 'pay'} onClick={() => setRole('pay')}>I pay rent</button>
+                <button aria-pressed={role === 'earn'} onClick={() => setRole('earn')}>I earn rent</button>
+              </div>
+              <div style={{ fontSize: 13 }} aria-live="polite">
+                {shares > 0 && tokens > 0
+                  ? <><b className="num">{num(tokens, 1)} {side.toUpperCase()}</b> shares cost <b className="num">{usd(amount)}</b> and pay <b className="num">{usd(tokens)}</b> if the {month[1]} average is {side === 'yes' ? 'above' : 'at or below'} ${month[2]}/hr.</>
+                  : <span className="muted">The payout is sized to ${COVER_PER_HOUR.toFixed(2)} per GPU-hour: {role === 'pay' ? 'YES pays when rent runs high' : 'NO pays when rent stays low'}.</span>}
+              </div>
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <button className={`btn btn-lg ${side === 'yes' ? 'btn-yes' : 'btn-ghost'}`} onClick={() => setSide('yes')} aria-pressed={side === 'yes'} disabled={closed || m.resolved}>
+            <button className={`btn btn-lg ${side === 'yes' ? 'btn-yes' : 'btn-ghost'}`} onClick={() => { setHours(''); setSide('yes'); }} aria-pressed={side === 'yes'} disabled={closed || m.resolved}>
               Buy YES <span className="num">{(price * 100).toFixed(1)}&cent;</span>
             </button>
-            <button className={`btn btn-lg ${side === 'no' ? 'btn-no' : 'btn-ghost'}`} onClick={() => setSide('no')} aria-pressed={side === 'no'} disabled={closed || m.resolved}>
+            <button className={`btn btn-lg ${side === 'no' ? 'btn-no' : 'btn-ghost'}`} onClick={() => { setHours(''); setSide('no'); }} aria-pressed={side === 'no'} disabled={closed || m.resolved}>
               Buy NO <span className="num">{((1 - price) * 100).toFixed(1)}&cent;</span>
             </button>
           </div>
@@ -163,11 +205,11 @@ export function TradePanel({ m }: { m: TradeTarget }) {
           <div>
             <div className="label" style={{ marginBottom: 6 }}>Amount in mUSDC</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.4fr', gap: 8 }}>
-              {PRESETS.map((p) => <button key={p} className={`btn btn-sm ${preset === p ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setPreset(p)} aria-pressed={preset === p} disabled={closed || m.resolved}>${p}</button>)}
+              {PRESETS.map((p) => <button key={p} className={`btn btn-sm ${preset === p ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setHours(''); setPreset(p); }} aria-pressed={preset === p} disabled={closed || m.resolved}>${p}</button>)}
               <div className="field" style={{ height: 32, outline: preset === 'custom' ? '2px solid var(--color-ink)' : undefined }}>
                 <span>$</span>
                 <input inputMode="decimal" placeholder="Custom" value={custom} aria-label="Custom amount" disabled={closed || m.resolved}
-                  onFocus={() => setPreset('custom')} onChange={(e) => { setPreset('custom'); setCustom(e.target.value.replace(/[^0-9.]/g, '')); }} />
+                  onFocus={() => setPreset('custom')} onChange={(e) => { setHours(''); setPreset('custom'); setCustom(e.target.value.replace(/[^0-9.]/g, '')); }} />
               </div>
             </div>
           </div>

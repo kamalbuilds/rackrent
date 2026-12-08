@@ -6,6 +6,8 @@ import type { Live, LiveGroup, LiveLeg, LiveMarket, PolyLadder, StateResponse } 
 import { getPolyLadder } from './polymarket';
 import { retryFetch } from './rpc-fetch';
 import { readRegistry, readSettled } from './registry';
+import { discover } from './discover';
+import { chainSettled } from './chain-settled';
 
 const g = globalThis as unknown as { __rrConn?: Connection; __rrState?: { at: number; value: StateResponse }; __rrInflight?: Promise<StateResponse>; __rrReplays?: LiveMarket[] };
 
@@ -48,8 +50,9 @@ type GroupAcc = NonNullable<Awaited<ReturnType<PmAmmClient['fetchGroup']>>>;
 
 async function build(): Promise<StateResponse> {
   const now = Math.floor(Date.now() / 1000);
-  const reg = readRegistry();
   const client = serverClient();
+  await discover(client);
+  const reg = readRegistry();
   const errors: string[] = [];
   const legs = reg.groups.flatMap((gr) => gr.legs.map((l) => ({ l, gp: gr.pda })));
   const mkKeys = [...reg.markets.map((m) => m.pda), ...legs.map((x) => x.l.pda)].map((p) => new PublicKey(p));
@@ -74,7 +77,13 @@ async function build(): Promise<StateResponse> {
     try { polymarket[ym] = await getPolyLadder(ym); } catch (e) { errors.push(`polymarket ${ym}: ${(e as Error).message}`); }
   }));
   const replayPdas = new Set(reg.replays.map((r) => r.pda));
-  return { now, markets, groups, settled: readSettled().filter((e) => !replayPdas.has(e.pda) && !e.replay), polymarket, errors };
+  // Resolutions newer than this build are read back from the memo on their resolve transaction.
+  const filed = readSettled().filter((e) => !replayPdas.has(e.pda) && !e.replay);
+  const have = new Set(filed.map((e) => e.pda));
+  const unfiled = markets.filter((m) => m.resolved && !have.has(m.pda));
+  const memos = unfiled.length ? await chainSettled(unfiled, 4000) : null;
+  const settled = [...filed, ...unfiled.flatMap((m) => memos?.get(m.pda) ?? [])];
+  return { now, markets, groups, settled, polymarket, errors };
 }
 
 export const lastState = (): StateResponse | null => g.__rrState?.value ?? null;

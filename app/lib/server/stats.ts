@@ -7,7 +7,8 @@ import type { ParsedTransactionWithMeta, PartiallyDecodedInstruction, ParsedInst
 import { PublicKey } from '@solana/web3.js';
 import { after } from 'next/server';
 import { PROGRAM_ID, USDC_MINT } from '../constants';
-import { getState, lastState, replayLive, serverConnection } from './chain';
+import { getState, lastState, replayLive, serverClient, serverConnection } from './chain';
+import { discover } from './discover';
 import { chainSettled } from './chain-settled';
 import { readRegistry, readSettled } from './registry';
 import type { SettledEntry } from '../types';
@@ -155,6 +156,7 @@ export function aggregate(c: Pick<Cache, 'swaps'>, reg: ReturnType<typeof readRe
 }
 
 async function refresh(c: Cache) {
+  await discover(serverClient());
   const reg = readRegistry();
   const pdas = [...reg.markets.map((m) => m.pda), ...reg.groups.flatMap((gr) => gr.legs.map((l) => l.pda))];
   // A market whose last full listing happened after its close has no unread swaps left.
@@ -243,6 +245,7 @@ function readFirstSeen(): FirstSeenRow[] {
 
 export async function getSettledView(): Promise<SettledView> {
   const now = Math.floor(Date.now() / 1000);
+  await discover(serverClient());
   const reg = readRegistry();
   // A slow RPC falls back to the last good state: a resolved market never un-resolves.
   const st = (await Promise.race([getState().catch(() => null), sleep(9000).then(() => null)])) ?? lastState();
@@ -253,7 +256,10 @@ export async function getSettledView(): Promise<SettledView> {
   const live = st ? [...st.markets, ...replayLive()] : [];
   const resolvedOnChain = live.filter((m) => m.resolved && (m.winningSide === 1 || m.winningSide === 2));
   for (const m of replayLive()) if (st) onChain.set(m.pda, m.resolved);
-  const fromChain = resolvedOnChain.length ? await chainSettled(resolvedOnChain, 8_000) : new Map<string, SettledEntry>();
+  // only what settled.json does not already carry needs a memo read
+  const filed = new Set(readSettled().map((e) => e.pda));
+  const unfiled = resolvedOnChain.filter((m) => !filed.has(m.pda));
+  const fromChain = unfiled.length ? await chainSettled(unfiled, 8_000) : new Map<string, SettledEntry>();
   const replayPdas = new Set(reg.replays.map((m) => m.pda));
   const byPda = new Map<string, SettledEntry>();
   for (const m of resolvedOnChain) { const c = fromChain.get(m.pda); if (c) byPda.set(m.pda, c); }
