@@ -10,7 +10,9 @@ The home page is the product: Ornn's 90-day rent history runs into a forward cur
 
 ## What is live
 
-Rolling daily boards for H100 (five days ahead) and B200 (three days ahead), three strikes per day, plus the H100 December average ladder, all in `markets.json`. The keeper opens each new board every morning and resolves every market from its Ornn print: /settled lists each resolution with its memo, the sha256 of the Ornn response in which the settled value was first seen, and a verifier command. Three replay markets (an e2e run on the already published Dec 3 value) sit there too.
+Rolling daily boards for H100 (five days ahead) and B200 (three days ahead), plus the H100 December average. The site lists markets and resolutions straight from chain, so a board the keeper opens or settles shows up by itself. The keeper opens each new board every morning, keeps every open pool deep enough that a 10 mUSDC buy moves the price about 3 cents or less, and resolves every market from its Ornn print: /settled lists each resolution with its memo, the sha256 of the Ornn response in which the settled value was first seen, and a verifier command. Three replay markets (an e2e run on the already published Dec 3 value) sit there too.
+
+The December average market carries a hedge sizer: type your GPU-hours for the month, say whether you pay or earn rent, and the ticket fills in the YES or NO shares, their cost and their payout from an on-chain quote.
 
 A first-time wallet is funded by the app itself: one tap creates a burner and the sponsor wallet sends it 25 test mUSDC and a little SOL, so the first trade lands inside a minute with no external faucet.
 
@@ -65,9 +67,9 @@ Open the Solscan links with `?cluster=devnet`.
 
 ```
 app/          Next.js: /, /m/[pda], /settled, /stats, api routes (state, ornn, polymarket, sponsor, fund)
-lib/          settle.cjs (pure settle and seed math), catalogue.cjs, chain.cjs (devnet plumbing)
-keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence, open the daily boards (keeper/loop.cjs runs it under launchd: tick every 10 minutes, commit, push and redeploy when the registry changes)
-scripts/      seed.cjs, e2e.cjs, verify.cjs
+lib/          settle.cjs (pure settle and seed math), catalogue.cjs, depth.cjs (pool depth), chain.cjs (devnet plumbing)
+keeper/       keeper.cjs: ingest the Ornn index, resolve with memo evidence, open the daily boards (keeper/loop.cjs runs it under launchd: tick every 10 minutes, commit and publish new snapshots)
+scripts/      seed.cjs, e2e.cjs, verify.cjs, impact.cjs (price move of a 10 mUSDC buy on every open market)
 snapshots/    raw Ornn responses and first-seen times
 markets.json  registry written by seed and keeper
 ```
