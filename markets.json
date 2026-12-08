@@ -219,7 +219,7 @@
       "endTs": 1798779600,
       "seedBps": 5000,
       "seedSource": "polymarket h100-average-rental-price-in-december-2026-above-3pt00",
-      "deposit": 300,
+      "deposit": 129,
       "createSig": "2HiHwvwrHemoFrtdyCuCQJnsXKJnfQWfaiGGQXjDsPb1Jxi2qZXs7eNtF1ft71YrGSYTkjCVw9y3UHcMn9Y4s9qZ"
     },
     {
@@ -653,6 +653,22 @@
       "seedSource": "model",
       "deposit": 20,
       "createSig": "HgkNBBGUBDLpKhsfPvmR3QQjKdaEd91o86V8D44vcnrAUggkAVPdybwMoG1HjiHDmExxBjPsgBM9G5xF2uwajkW"
+    },
+    {
+      "name": "H100 Dec 13 > $2.90/hr (Ornn)",
+      "pda": "9hmRzZdarpg34BZsGmnhvQvuCXgCS2R4kVQWenDgSzTr",
+      "marketId": 103042369495166,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-13"
+      ],
+      "strike": 2.9,
+      "endTs": 1797224400,
+      "seedBps": 5600,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "u9depQr8Hx4imt2rFmu7zwnzxXfMCRdHvQ3PvJdbASLbSLwstuGjqvbcKTgdhERmPUszHu5ik9rKr4yGKjjosqJ"
     }
   ],
   "groups": [
@@ -736,6 +752,30 @@
       ],
       "strike": 2.92,
       "endTs": 1796419036,
+      "replay": true
+    },
+    {
+      "name": "H100 Dec 7 > $2.80/hr (Ornn) [replay]",
+      "pda": "DsBgUYiBeJnMzLK6xvT9wJHt31AnoTPwCruCyZfuQRZW",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 2.8,
+      "endTs": 1796710061,
+      "replay": true
+    },
+    {
+      "name": "H100 Dec 7 > $2.96/hr (Ornn) [replay]",
+      "pda": "8qRopJGJcCmfMN5JjrPQ5FpxkzFUBPV8xyMsHvdNLg6o",
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-07"
+      ],
+      "strike": 2.96,
+      "endTs": 1796710061,
       "replay": true
     }
   ]
