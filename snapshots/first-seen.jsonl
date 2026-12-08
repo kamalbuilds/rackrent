@@ -184,3 +184,5 @@
 {"gpu":"B200","date":"2026-12-04","value":8.71,"first_seen_at":"2026-12-07T17:06:05.000Z","baseline":false,"sha256":"8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59","snapshot":"B200/2026-12-07T17-06-05-000Z.json"}
 {"gpu":"B200","date":"2026-12-05","value":8.63,"first_seen_at":"2026-12-07T17:06:05.000Z","baseline":false,"sha256":"8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59","snapshot":"B200/2026-12-07T17-06-05-000Z.json"}
 {"gpu":"B200","date":"2026-12-06","value":8.6,"first_seen_at":"2026-12-07T17:06:05.000Z","baseline":false,"sha256":"8416fe3e3febbb18d892bbd681803829fff602afce41d5f224461bd4eb1a0d59","snapshot":"B200/2026-12-07T17-06-05-000Z.json"}
+{"gpu":"H100","date":"2026-12-07","value":2.96,"first_seen_at":"2026-12-08T05:50:08.000Z","baseline":false,"sha256":"9d635f3ed89c405f9643e4b83c0bc2450513049bb35a39252121dca884fca4f1","snapshot":"H100/2026-12-08T05-50-08-000Z.json"}
+{"gpu":"B200","date":"2026-12-07","value":8.67,"first_seen_at":"2026-12-08T05:50:08.000Z","baseline":false,"sha256":"0be1c085e7e25b27827f5851817cebc5fae1b6a7905895c7dfd0e257680f6d8e","snapshot":"B200/2026-12-08T05-50-08-000Z.json"}
