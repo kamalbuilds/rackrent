@@ -190,12 +190,13 @@ async function tick(opts = {}) {
     const today = todayET(now);
     for (const g of o.gpus) {
       const lastPub = S.latest(raw[g]);
-      // a date that already has a ladder keeps it: re-centring strikes would add markets (and thin the liquidity) every print
-      const dates = Array.from({ length: o.boardDays[g] + 1 }, (_, k) => S.addDays(today, k)).filter((d) => d > lastPub.date && !reg.markets.some((m) => m.gpu === g && m.kind === 'daily' && m.dates[0] === d));
       const strikes = S.dailyStrikes(g, lastPub.value).slice(g === 'H100' ? 0 : 1, g === 'H100' ? 3 : 2); // H100 full ladder, B200 centre strike
+      const full = (d) => reg.markets.filter((m) => m.gpu === g && m.kind === 'daily' && m.dates[0] === d).length >= strikes.length;
+      // a date with a full ladder keeps it: re-centring strikes would add markets (and thin the liquidity) every print
+      const dates = Array.from({ length: o.boardDays[g] + 1 }, (_, k) => S.addDays(today, k)).filter((d) => d > lastPub.date && !full(d));
       for (const spec of K.dailySpecs(g, dates, raw[g], strikes)) {
         if (reg.markets.find((m) => m.name === spec.name)) continue;
-        if ((await conn.getBalance(kp.publicKey)) < 0.06e9 || (await c.usdcBalance(conn, kp.publicKey)) < spec.deposit) { log('board creation paused: operator low on SOL or mUSDC'); break; }
+        if ((await conn.getBalance(kp.publicKey)) < 0.06e9 || (await c.usdcBalance(conn, kp.publicKey)) < D.BUDGET + D.FLOOR) { log('board creation paused: operator low on SOL or mUSDC'); break; }
         const r = await c.createBinary(client, { name: spec.name, endTs: spec.endTs, bps: spec.bps, depositUsdc: spec.deposit });
         reg.markets.push({ name: spec.name, pda: r.pda, marketId: r.marketId, gpu: g, kind: 'daily', dates: spec.dates, strike: spec.strike, endTs: spec.endTs, seedBps: spec.bps, seedSource: 'model', deposit: spec.deposit, createSig: r.signature });
         c.writeJson(o.registry, reg);
