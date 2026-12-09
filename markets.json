@@ -669,6 +669,22 @@
       "seedSource": "model",
       "deposit": 20,
       "createSig": "u9depQr8Hx4imt2rFmu7zwnzxXfMCRdHvQ3PvJdbASLbSLwstuGjqvbcKTgdhERmPUszHu5ik9rKr4yGKjjosqJ"
+    },
+    {
+      "name": "H100 Dec 13 > $3.00/hr (Ornn)",
+      "pda": "DMc1yQDqcmUgyz2uf85xyNq5JpGhK6Q6E6VTtmQZ3o6f",
+      "marketId": 238308546109961,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-13"
+      ],
+      "strike": 3,
+      "endTs": 1797224400,
+      "seedBps": 4800,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3CrWtg1xDe2JzXPnnnYEGrrmHRQLbxGBBAnwQFB2zFXfNyy8M4HJBu7qrQXEeNVtfib3MLEA3Ded5xNrfhkVVNAB"
     }
   ],
   "groups": [
