@@ -781,6 +781,70 @@
       "seedSource": "model",
       "deposit": 20,
       "createSig": "qhUwMh4r4BUxj6pATwabbFa9ernRTzCGWBbpCajPXTozqczDXb9bGSi6x4iAjEVuV4me4RdCJBmrtgJz8dXCVpV"
+    },
+    {
+      "name": "H100 Dec 15 > $2.80/hr (Ornn)",
+      "pda": "4tLEiQ6L4yYEE23kjwXD3tLS1eQJLY4x4xMtSnyHDZzb",
+      "marketId": 172791239781190,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-15"
+      ],
+      "strike": 2.8,
+      "endTs": 1797397200,
+      "seedBps": 6000,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "3vfUALMEMVVNhvxg2gzxgponEg2uD5May2hUqQdRBGKjDfb8Z22atQR4eXaLsZjDUEDKsSjgvvQieyifaTARqjoH"
+    },
+    {
+      "name": "H100 Dec 15 > $2.90/hr (Ornn)",
+      "pda": "BsBAF6iLeFRbEA9BrsVinNZ8V4AVkWi92Hxy3auFbw5R",
+      "marketId": 81687518478557,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-15"
+      ],
+      "strike": 2.9,
+      "endTs": 1797397200,
+      "seedBps": 5000,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "t9EN3cKDZ79A375wYsoPHxG9YjRcjxYNEeHAv1VtG9g6WXUKNz2Vx9YZ7EGj8C5cReLYnXGKs5dBLrEePRdUd3E"
+    },
+    {
+      "name": "H100 Dec 15 > $3.00/hr (Ornn)",
+      "pda": "5HBKFcLCTpF3UyYAYxgFhBpCtAFP6V2h7d5Ft99TP2q8",
+      "marketId": 33173971148420,
+      "gpu": "H100",
+      "kind": "daily",
+      "dates": [
+        "2026-12-15"
+      ],
+      "strike": 3,
+      "endTs": 1797397200,
+      "seedBps": 4000,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "SBK8PWH7pG87Nm6TR9Yjt4kmRF8c3MMXmuNbWBvGs2238EgoU9Wp61GoUGECGSEzNx48pewBJg7UmpWD9ef6JFx"
+    },
+    {
+      "name": "B200 Dec 13 > $8.50/hr (Ornn)",
+      "pda": "59PmYWLSLJk4uqRPQv3m9c9agMnJqCCQ4DGFq6oZVfZp",
+      "marketId": 236887538587724,
+      "gpu": "B200",
+      "kind": "daily",
+      "dates": [
+        "2026-12-13"
+      ],
+      "strike": 8.5,
+      "endTs": 1797224400,
+      "seedBps": 6300,
+      "seedSource": "model",
+      "deposit": 20,
+      "createSig": "Bgq4JkUjy93N8iKPRhJHqDw2ze4JGwUVaRt4T4mxaggDicjHeNA1S15CFnxtiXJdfkHcmCYB9AyRz3YcZ9y9gL1"
     }
   ],
   "groups": [
